@@ -1,9 +1,8 @@
-import { cookies } from "next/headers";
-import { connection } from "next/server";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getTodayInTimezone } from "@/lib/date/timezone";
 import { getDemoTasksData } from "@/lib/data/demo-tasks";
+import { getCachedAuthUser } from "@/lib/data/workspace";
 import type {
   Task,
   TaskCategory,
@@ -23,63 +22,19 @@ export interface TasksContext {
   tasks: TaskWithDetails[];
 }
 
-export async function getTasksContext(options?: {
-  timezone?: string;
-  weekStartsOn?: 0 | 1;
-}): Promise<TasksContext> {
-  await connection();
-  const cookieStore = await cookies();
-  const isDemoCookie = cookieStore.get("axis_demo")?.value === "1";
-  const timezone = options?.timezone ?? "UTC";
-  const weekStartsOn = options?.weekStartsOn ?? 1;
-  const today = getTodayInTimezone(timezone);
+const _loadRawTasks = cache(async () => {
+  const { configured, isDemoCookie, user } = await getCachedAuthUser();
 
-  const buildDemo = (): TasksContext => {
-    const demo = getDemoTasksData(today);
+  if (!configured || !user) {
     return {
+      isDemo: isDemoCookie,
       schemaReady: true,
-      isDemo: true,
-      timezone,
-      today,
-      weekStartsOn,
-      categories: demo.categories,
-      tasks: demo.tasks,
+      categories: [] as TaskCategory[],
+      tasks: [] as TaskWithDetails[],
     };
-  };
-
-  if (!isSupabaseConfigured()) {
-    return isDemoCookie
-      ? buildDemo()
-      : {
-          schemaReady: true,
-          isDemo: false,
-          timezone,
-          today,
-          weekStartsOn,
-          categories: [],
-          tasks: [],
-        };
   }
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return isDemoCookie
-      ? buildDemo()
-      : {
-          schemaReady: true,
-          isDemo: false,
-          timezone,
-          today,
-          weekStartsOn,
-          categories: [],
-          tasks: [],
-        };
-  }
-
   const [catRes, tasksRes, subRes, remRes, histRes] = await Promise.all([
     supabase
       .from("task_categories")
@@ -106,13 +61,10 @@ export async function getTasksContext(options?: {
 
   if (tasksRes.error?.code === "PGRST205") {
     return {
-      schemaReady: false,
       isDemo: false,
-      timezone,
-      today,
-      weekStartsOn,
-      categories: [],
-      tasks: [],
+      schemaReady: false,
+      categories: [] as TaskCategory[],
+      tasks: [] as TaskWithDetails[],
     };
   }
 
@@ -151,12 +103,42 @@ export async function getTasksContext(options?: {
   );
 
   return {
+    isDemo: false,
     schemaReady: true,
+    categories,
+    tasks,
+  };
+});
+
+export async function getTasksContext(options?: {
+  timezone?: string;
+  weekStartsOn?: 0 | 1;
+}): Promise<TasksContext> {
+  const timezone = options?.timezone ?? "UTC";
+  const weekStartsOn = options?.weekStartsOn ?? 1;
+  const raw = await _loadRawTasks();
+  const today = getTodayInTimezone(timezone);
+
+  if (raw.isDemo) {
+    const demo = getDemoTasksData(today);
+    return {
+      schemaReady: true,
+      isDemo: true,
+      timezone,
+      today,
+      weekStartsOn,
+      categories: demo.categories,
+      tasks: demo.tasks,
+    };
+  }
+
+  return {
+    schemaReady: raw.schemaReady,
     isDemo: false,
     timezone,
     today,
     weekStartsOn,
-    categories,
-    tasks,
+    categories: raw.categories,
+    tasks: raw.tasks,
   };
 }

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { AppShell } from "@/components/layout/app-shell";
-import { getWorkspaceContext } from "@/lib/data/workspace";
+import { getShellUser } from "@/lib/data/workspace";
 import AppLoading from "./loading";
 
 export const instant = false;
@@ -10,14 +10,14 @@ export default async function AppGroupLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const ctx = await getWorkspaceContext();
+  const shell = await getShellUser();
 
   return (
     <AppShell
-      userEmail={ctx.user?.email}
-      displayName={ctx.profile?.display_name}
-      supabaseConfigured={ctx.configured}
-      isDemo={ctx.isDemo}
+      userEmail={shell.userEmail}
+      displayName={shell.displayName}
+      supabaseConfigured={shell.configured}
+      isDemo={shell.isDemo}
     >
       <Suspense fallback={<AppLoading />}>{children}</Suspense>
     </AppShell>
