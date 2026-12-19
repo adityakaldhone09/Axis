@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   CheckSquare,
   ListChecks,
+  CalendarClock,
   CalendarDays,
   BarChart3,
   Sparkles,
@@ -22,12 +23,14 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { AxisLogo } from "@/components/layout/axis-logo";
 import { signOutAction } from "@/app/actions/auth";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/today", label: "Today", icon: CheckSquare },
   { href: "/habits", label: "My Habits", icon: ListChecks },
+  { href: "/tasks", label: "Tasks & Deadlines", icon: CalendarClock },
   { href: "/calendar", label: "Calendar", icon: CalendarDays },
   { href: "/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/insights", label: "AI Insights", icon: Sparkles },
@@ -61,13 +64,8 @@ export function AppShell({
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex md:w-60 md:flex-col md:fixed md:inset-y-0 border-r border-zinc-800 bg-black text-zinc-100">
         <div className="flex h-14 items-center justify-between px-5 border-b border-zinc-800">
-          <Link href="/dashboard" className="flex items-center gap-2.5">
-            <div className="h-7 w-7 rounded-md bg-teal-600 dark:bg-teal-500 flex items-center justify-center text-white font-semibold text-sm">
-              A
-            </div>
-            <span className="font-semibold tracking-tight text-base text-white">
-              Axis
-            </span>
+          <Link href="/dashboard" className="flex items-center">
+            <AxisLogo variant="dark" size={26} />
           </Link>
           <Button
             variant="ghost"
@@ -94,10 +92,10 @@ export function AppShell({
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                  "relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
                   active
-                    ? "bg-zinc-900 text-white"
-                    : "text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100"
+                    ? "bg-white/10 text-white before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-0.5 before:rounded-full before:bg-[#4A75F5]"
+                    : "text-zinc-400 hover:bg-white/5 hover:text-zinc-100"
                 )}
               >
                 <Icon className="h-4 w-4 shrink-0" />
@@ -144,11 +142,8 @@ export function AppShell({
 
       {/* Mobile Header */}
       <header className="md:hidden sticky top-0 z-40 flex h-14 items-center justify-between border-b border-border bg-card px-4">
-        <Link href="/dashboard" className="flex items-center gap-2">
-          <div className="h-7 w-7 rounded-md bg-teal-600 dark:bg-teal-500 flex items-center justify-center text-white font-semibold text-sm">
-            A
-          </div>
-          <span className="font-semibold tracking-tight">Axis</span>
+        <Link href="/dashboard" className="flex items-center">
+          <AxisLogo size={26} />
         </Link>
         <div className="flex items-center gap-1">
           <Button
@@ -221,7 +216,7 @@ export function AppShell({
       {/* Main Content */}
       <main className="flex-1 md:pl-60">
         {isDemo && (
-          <div className="border-b border-teal-500/25 bg-teal-500/10 px-4 py-2 text-xs text-teal-800 dark:text-teal-300 flex items-center justify-between gap-2">
+          <div className="border-b border-[#4A75F5]/25 bg-[#4A75F5]/10 px-4 py-2 text-xs text-[#2648B3] dark:text-[#9CB6FF] flex items-center justify-between gap-2">
             <span>
               Viewing <strong>Demo Account</strong> (
               <code className="font-mono">demo@axis.app</code>) with 60 days of

@@ -50,7 +50,7 @@ export const HABIT_CATEGORIES = [
 ] as const;
 
 export const HABIT_COLORS = [
-  { name: "Teal", value: "#0d9488" },
+  { name: "Cobalt", value: "#4A75F5" },
   { name: "Slate", value: "#475569" },
   { name: "Indigo", value: "#4f46e5" },
   { name: "Emerald", value: "#059669" },

@@ -176,7 +176,7 @@ export function AnalyticsDashboard({
             {insights.periodDelta !== null ? (
               <p className="text-xs flex items-center gap-1 text-muted-foreground tabular-nums">
                 {insights.periodDelta >= 0 ? (
-                  <ArrowUpRight className="h-3.5 w-3.5 text-teal-600" />
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[#4A75F5]" />
                 ) : (
                   <ArrowDownRight className="h-3.5 w-3.5 text-rose-500" />
                 )}
@@ -206,7 +206,7 @@ export function AnalyticsDashboard({
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Completed</CardDescription>
-            <CardTitle className="text-2xl tabular-nums text-teal-600 dark:text-teal-400">
+            <CardTitle className="text-2xl tabular-nums text-[#4A75F5]">
               {overall.completed}
             </CardTitle>
           </CardHeader>
@@ -244,7 +244,7 @@ export function AnalyticsDashboard({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card>
           <CardContent className="p-4 flex items-start gap-3">
-            <Trophy className="h-4 w-4 text-teal-600 mt-0.5 shrink-0" />
+            <Trophy className="h-4 w-4 text-[#4A75F5] mt-0.5 shrink-0" />
             <div className="min-w-0">
               <p className="text-xs text-muted-foreground">Best Habit</p>
               <p className="text-sm font-semibold truncate">
@@ -278,7 +278,7 @@ export function AnalyticsDashboard({
 
         <Card>
           <CardContent className="p-4 flex items-start gap-3">
-            <Flame className="h-4 w-4 text-teal-600 mt-0.5 shrink-0" />
+            <Flame className="h-4 w-4 text-[#4A75F5] mt-0.5 shrink-0" />
             <div className="min-w-0">
               <p className="text-xs text-muted-foreground">Longest Streak</p>
               <p className="text-sm font-semibold truncate">
@@ -352,7 +352,7 @@ export function AnalyticsDashboard({
                     type="monotone"
                     dataKey="completionRate"
                     name="Completion %"
-                    stroke="#0d9488"
+                    stroke="#4A75F5"
                     strokeWidth={2}
                     dot={dailySeries.length <= 31}
                   />
@@ -396,7 +396,7 @@ export function AnalyticsDashboard({
                   <Bar
                     dataKey="completionRate"
                     name="Completion %"
-                    fill="#0d9488"
+                    fill="#4A75F5"
                     radius={[4, 4, 0, 0]}
                   />
                 </BarChart>
@@ -436,7 +436,7 @@ export function AnalyticsDashboard({
                       fontSize: "12px",
                     }}
                   />
-                  <Bar dataKey="completed" stackId="a" fill="#0d9488" name="Completed" />
+                  <Bar dataKey="completed" stackId="a" fill="#4A75F5" name="Completed" />
                   <Bar dataKey="partial" stackId="a" fill="#d97706" name="Partial" />
                   <Bar dataKey="skipped" stackId="a" fill="#64748b" name="Skipped" />
                   <Bar dataKey="missed" stackId="a" fill="#e11d48" name="Missed" />

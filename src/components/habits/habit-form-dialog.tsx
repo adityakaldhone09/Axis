@@ -60,7 +60,7 @@ export function HabitFormDialog({
       description: habit?.description ?? "",
       category: habit?.category ?? "General",
       icon: habit?.icon ?? "Target",
-      color: habit?.color ?? "#0d9488",
+      color: habit?.color ?? "#4A75F5",
       measurement_type: habit?.measurement_type ?? "boolean",
       target_value: habit?.target_value ?? 1,
       unit: habit?.unit ?? "times",
@@ -85,7 +85,7 @@ export function HabitFormDialog({
         description: habit?.description ?? "",
         category: habit?.category ?? "General",
         icon: habit?.icon ?? "Target",
-        color: habit?.color ?? "#0d9488",
+        color: habit?.color ?? "#4A75F5",
         measurement_type: habit?.measurement_type ?? "boolean",
         target_value: habit?.target_value ?? 1,
         unit: habit?.unit ?? "times",
@@ -198,7 +198,7 @@ export function HabitFormDialog({
         <div className="mb-5 rounded-md border border-border bg-secondary/40 p-3 space-y-2">
           <div className="flex items-center justify-between">
             <Label htmlFor="nl-habit-input" className="flex items-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
+              <Sparkles className="h-3.5 w-3.5 text-[#4A75F5]" />
               Natural-language quick fill
             </Label>
             {parseSource && (
@@ -297,7 +297,7 @@ export function HabitFormDialog({
                   className={cn(
                     "h-8 w-8 rounded-md border flex items-center justify-center transition-colors cursor-pointer",
                     selectedIcon === iconName
-                      ? "border-teal-600 bg-teal-500/10 text-foreground"
+                      ? "border-[#4A75F5] bg-[#4A75F5]/10 text-foreground"
                       : "border-border text-muted-foreground hover:bg-accent"
                   )}
                   aria-label={`Select ${iconName} icon`}

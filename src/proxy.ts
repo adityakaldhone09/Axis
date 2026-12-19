@@ -6,6 +6,7 @@ const PROTECTED_PREFIXES = [
   "/dashboard",
   "/today",
   "/habits",
+  "/tasks",
   "/calendar",
   "/analytics",
   "/insights",

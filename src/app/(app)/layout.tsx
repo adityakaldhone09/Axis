@@ -3,6 +3,8 @@ import { AppShell } from "@/components/layout/app-shell";
 import { getWorkspaceContext } from "@/lib/data/workspace";
 import AppLoading from "./loading";
 
+export const instant = false;
+
 export default async function AppGroupLayout({
   children,
 }: {

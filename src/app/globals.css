@@ -3,62 +3,77 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #fafafa;
-  --foreground: #09090b;
+  --brand: #4a75f5;
+  --brand-hover: #335ee0;
+  --brand-foreground: #ffffff;
+  --brand-soft: rgba(74, 117, 245, 0.1);
+  --brand-border: rgba(74, 117, 245, 0.28);
+
+  --background: #f6f7f9;
+  --foreground: #0b0d12;
   --card: #ffffff;
-  --card-foreground: #09090b;
+  --card-foreground: #0b0d12;
   --popover: #ffffff;
-  --popover-foreground: #09090b;
-  --primary: #0f172a;
-  --primary-foreground: #f8fafc;
-  --secondary: #f4f4f5;
-  --secondary-foreground: #18181b;
-  --muted: #f4f4f5;
-  --muted-foreground: #71717a;
-  --accent: #f4f4f5;
-  --accent-foreground: #18181b;
+  --popover-foreground: #0b0d12;
+  --primary: #4a75f5;
+  --primary-foreground: #ffffff;
+  --secondary: #eef0f4;
+  --secondary-foreground: #141821;
+  --muted: #eef0f4;
+  --muted-foreground: #5f6675;
+  --accent: #eef2ff;
+  --accent-foreground: #1e3a8a;
   --destructive: #e11d48;
   --destructive-foreground: #ffffff;
-  --border: #e4e4e7;
-  --input: #e4e4e7;
-  --ring: #0d9488;
-  --radius: 0.5rem;
+  --border: #e3e6ec;
+  --input: #d9dde6;
+  --ring: #4a75f5;
+  --radius: 0.625rem;
 
   /* Semantic status tokens */
-  --status-completed: #0d9488;
+  --status-completed: #4a75f5;
   --status-partial: #d97706;
   --status-missed: #e11d48;
   --status-skipped: #64748b;
 }
 
 .dark {
-  --background: #09090b;
-  --foreground: #fafafa;
-  --card: #111113;
-  --card-foreground: #fafafa;
-  --popover: #111113;
-  --popover-foreground: #fafafa;
-  --primary: #f8fafc;
-  --primary-foreground: #09090b;
-  --secondary: #18181b;
-  --secondary-foreground: #fafafa;
-  --muted: #18181b;
-  --muted-foreground: #a1a1aa;
-  --accent: #18181b;
-  --accent-foreground: #fafafa;
-  --destructive: #f43f5e;
-  --destructive-foreground: #09090b;
-  --border: #27272a;
-  --input: #27272a;
-  --ring: #14b8a6;
+  --brand: #4a75f5;
+  --brand-hover: #5c84ff;
+  --brand-foreground: #ffffff;
+  --brand-soft: rgba(74, 117, 245, 0.16);
+  --brand-border: rgba(74, 117, 245, 0.38);
 
-  --status-completed: #14b8a6;
+  --background: #090a0d;
+  --foreground: #f4f5f7;
+  --card: #111318;
+  --card-foreground: #f4f5f7;
+  --popover: #111318;
+  --popover-foreground: #f4f5f7;
+  --primary: #4a75f5;
+  --primary-foreground: #ffffff;
+  --secondary: #1a1d25;
+  --secondary-foreground: #f4f5f7;
+  --muted: #1a1d25;
+  --muted-foreground: #949ba8;
+  --accent: rgba(74, 117, 245, 0.14);
+  --accent-foreground: #c7d6ff;
+  --destructive: #f43f5e;
+  --destructive-foreground: #ffffff;
+  --border: #232732;
+  --input: #2b303d;
+  --ring: #4a75f5;
+
+  --status-completed: #4a75f5;
   --status-partial: #f59e0b;
   --status-missed: #fb7185;
   --status-skipped: #94a3b8;
 }
 
 @theme inline {
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-foreground: var(--brand-foreground);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -91,6 +106,10 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+::selection {
+  background-color: rgba(74, 117, 245, 0.22);
 }
 
 .tabular-nums {

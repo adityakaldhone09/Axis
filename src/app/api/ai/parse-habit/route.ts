@@ -36,7 +36,7 @@ Return ONLY valid JSON with these exact keys:
   "description": string,
   "category": one of ["Learning", "Engineering", "Health & Fitness", "Mindfulness", "Reading", "Deep Work", "Creative", "Finance", "General"],
   "icon": one of ["Target", "BookOpen", "Code2", "Dumbbell", "Clock", "Flame", "Brain", "Heart", "Pencil", "Music", "Coffee", "CheckCircle2", "Laptop", "Compass", "Zap"],
-  "color": hex string from ["#0d9488", "#475569", "#4f46e5", "#059669", "#d97706", "#e11d48", "#0284c7", "#7c3aed"],
+  "color": hex string from ["#4A75F5", "#475569", "#4f46e5", "#059669", "#d97706", "#e11d48", "#0284c7", "#7c3aed"],
   "measurement_type": one of ["boolean", "numerical", "duration", "count"],
   "target_value": number (> 0),
   "unit": string (e.g. "hours", "minutes", "pages", "problems", "times"),

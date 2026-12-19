@@ -131,7 +131,7 @@ export function fallbackParseHabit(
   // Extract category, icon, color, and suggested reminder
   let category = "General";
   let icon = "Target";
-  let color = "#0d9488";
+  let color = "#4A75F5";
   let reminder_time: string | null = "09:00";
 
   if (/\b(dsa|code|coding|program|build|project|react|system design|leetcode)\b/i.test(lower)) {

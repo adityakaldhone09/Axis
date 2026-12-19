@@ -15,7 +15,7 @@ const baseHabit: Habit = {
   description: "Algorithms practice",
   category: "Learning",
   icon: "Code2",
-  color: "#0d9488",
+  color: "#4A75F5",
   measurement_type: "numerical",
   target_value: 3,
   unit: "hours",

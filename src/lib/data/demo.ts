@@ -163,7 +163,7 @@ export function getDemoWorkspaceData(today: string): {
       description: "5-minute evening review of wins and blockers",
       category: "Mindfulness",
       icon: "Compass",
-      color: "#0d9488",
+      color: "#4A75F5",
       measurement_type: "boolean",
       target_value: 1,
       unit: "times",

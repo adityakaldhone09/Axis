@@ -24,7 +24,7 @@ export function Progress({
     >
       <div
         className={cn(
-          "h-full bg-teal-600 dark:bg-teal-500 transition-all duration-300",
+          "h-full bg-[#4A75F5] transition-all duration-300",
           indicatorClassName
         )}
         style={{ width: `${clamped}%` }}
