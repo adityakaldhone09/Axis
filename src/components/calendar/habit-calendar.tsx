@@ -2,34 +2,36 @@
 
 import * as React from "react";
 import {
-  addMonths,
   eachDayOfInterval,
-  endOfMonth,
-  endOfWeek,
+  endOfYear,
   format,
   getDay,
   startOfMonth,
-  startOfWeek,
   startOfYear,
-  endOfYear,
-  subMonths,
 } from "date-fns";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import type { DayButtonProps } from "react-day-picker";
 import type { Habit, HabitLog, TaskWithDetails } from "@/types/database";
+import {
+  computeOverallPerformance,
+  evaluateOccurrences,
+} from "@/lib/analytics/engine";
 import {
   extractDateKeyFromIso,
   formatTaskDeadline,
   getTaskDisplayStatus,
 } from "@/lib/tasks/deadlines";
 import { TASK_PRIORITY_META, TASK_STATUS_META } from "@/lib/tasks/constants";
-import { Badge } from "@/components/ui/badge";
-import {
-  computeOverallPerformance,
-  evaluateOccurrences,
-} from "@/lib/analytics/engine";
 import { formatDateKey, parseDateString } from "@/lib/date/timezone";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { DailyTracker } from "@/components/tracking/daily-tracker";
 import { cn, formatPercent } from "@/lib/utils";
 
@@ -48,7 +50,7 @@ export function HabitCalendar({
   timezone?: string;
   weekStartsOn?: 0 | 1;
 }) {
-  const [currentMonth, setCurrentMonth] = React.useState(() =>
+  const [currentMonth, setCurrentMonth] = React.useState<Date>(() =>
     startOfMonth(parseDateString(today))
   );
   const [selectedDate, setSelectedDate] = React.useState<string>(today);
@@ -68,12 +70,6 @@ export function HabitCalendar({
   }, [tasks, timezone]);
 
   const selectedDateTasks = tasksByDate.get(selectedDate) ?? [];
-
-  const monthStart = startOfMonth(currentMonth);
-  const monthEnd = endOfMonth(currentMonth);
-  const gridStart = startOfWeek(monthStart, { weekStartsOn });
-  const gridEnd = endOfWeek(monthEnd, { weekStartsOn });
-  const calendarDays = eachDayOfInterval({ start: gridStart, end: gridEnd });
 
   const yearStartStr = formatDateKey(startOfYear(currentMonth));
   const yearEndStr = formatDateKey(endOfYear(currentMonth));
@@ -103,9 +99,14 @@ export function HabitCalendar({
     const yStart = startOfYear(currentMonth);
     const yEnd = endOfYear(currentMonth);
     const days = eachDayOfInterval({ start: yStart, end: yEnd });
-    const weeks: Array<Array<{ date: string; rate: number; scheduled: number } | null>> = [];
-    let currentWeek: Array<{ date: string; rate: number; scheduled: number } | null> =
-      Array(getDay(yStart)).fill(null);
+    const weeks: Array<
+      Array<{ date: string; rate: number; scheduled: number } | null>
+    > = [];
+    let currentWeek: Array<{
+      date: string;
+      rate: number;
+      scheduled: number;
+    } | null> = Array(getDay(yStart)).fill(null);
 
     for (const d of days) {
       const key = formatDateKey(d);
@@ -127,12 +128,11 @@ export function HabitCalendar({
     return weeks;
   }, [currentMonth, yearOccurrencesByDate]);
 
-  const weekdayHeaders =
-    weekStartsOn === 1
-      ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-      : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
-  const getHeatmapColor = (scheduled: number, rate: number, dateStr: string) => {
+  const getHeatmapColor = (
+    scheduled: number,
+    rate: number,
+    dateStr: string
+  ) => {
     if (dateStr > today || scheduled === 0) return "bg-muted/60";
     if (rate >= 100) return "bg-[#4A75F5]";
     if (rate >= 66) return "bg-[#4A75F5]/70";
@@ -141,121 +141,110 @@ export function HabitCalendar({
     return "bg-rose-500/35";
   };
 
+  const renderDayButton = React.useCallback(
+    ({ day, modifiers, className, children, ...props }: DayButtonProps) => {
+      const dateStr = formatDateKey(day.date);
+      const isFuture = dateStr > today;
+      const perf = yearOccurrencesByDate.get(dateStr);
+      const dayTasks = tasksByDate.get(dateStr) ?? [];
+
+      let dotColor = "bg-transparent";
+      if (!isFuture && perf && perf.totalScheduled > 0) {
+        if (perf.completed === perf.totalScheduled) {
+          dotColor = modifiers.selected ? "bg-white" : "bg-[#4A75F5]";
+        } else if (perf.completed > 0 || perf.partial > 0) {
+          dotColor = "bg-amber-500";
+        } else if (perf.skipped === perf.totalScheduled) {
+          dotColor = "bg-slate-400";
+        } else if (perf.missed > 0) {
+          dotColor = "bg-rose-500";
+        }
+      }
+
+      return (
+        <button
+          {...props}
+          className={cn(
+            className,
+            "flex-col gap-1 h-12 w-full rounded-lg border border-border/70",
+            modifiers.selected && "border-[#4A75F5]",
+            modifiers.outside && "border-border/30"
+          )}
+        >
+          <span className="tabular-nums leading-none">{children}</span>
+          <span className="flex items-center gap-0.5 h-1.5">
+            <span className={cn("h-1.5 w-1.5 rounded-full", dotColor)} />
+            {dayTasks.length > 0 && (
+              <span
+                className={cn(
+                  "h-1.5 w-1.5 rounded-[1px]",
+                  modifiers.selected ? "bg-white/90" : "bg-indigo-500"
+                )}
+              />
+            )}
+          </span>
+        </button>
+      );
+    },
+    [today, yearOccurrencesByDate, tasksByDate]
+  );
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Calendar</h1>
           <p className="text-sm text-muted-foreground">
-            Inspect daily execution history and edit past records. Rest days are
-            never marked as missed.
+            Inspect habit history and task deadlines. Rest days are never marked
+            as missed.
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => setCurrentMonth((m) => subMonths(m, 1))}
-            aria-label="Previous month"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <div className="min-w-36 text-center text-sm font-medium">
-            {format(currentMonth, "MMMM yyyy")}
-          </div>
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => setCurrentMonth((m) => addMonths(m, 1))}
-            aria-label="Next month"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              setCurrentMonth(startOfMonth(parseDateString(today)));
-              setSelectedDate(today);
-            }}
-          >
-            Today
-          </Button>
-        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          className="self-start sm:self-auto"
+          onClick={() => {
+            setCurrentMonth(startOfMonth(parseDateString(today)));
+            setSelectedDate(today);
+          }}
+        >
+          Jump to today
+        </Button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Monthly Calendar Grid */}
+        {/* Monthly Calendar using react-day-picker */}
         <Card className="lg:col-span-7">
-          <CardHeader className="pb-3">
+          <CardHeader className="pb-2">
             <CardTitle>Monthly Overview</CardTitle>
             <CardDescription>
-              Select any date up to today to view or update its habit logs.
+              Select any date to view or update habit logs and task deadlines.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-muted-foreground">
-              {weekdayHeaders.map((w) => (
-                <div key={w} className="py-1">
-                  {w}
-                </div>
-              ))}
-            </div>
-
-            <div className="grid grid-cols-7 gap-1">
-              {calendarDays.map((day) => {
-                const dateStr = formatDateKey(day);
-                const inMonth = day.getMonth() === currentMonth.getMonth();
-                const isFuture = dateStr > today;
-                const isSelected = dateStr === selectedDate;
-                const perf = yearOccurrencesByDate.get(dateStr);
-                const dayTasks = tasksByDate.get(dateStr) ?? [];
-
-                let dotColor = "bg-transparent";
-                if (!isFuture && perf && perf.totalScheduled > 0) {
-                  if (perf.completed === perf.totalScheduled) {
-                    dotColor = "bg-[#4A75F5]";
-                  } else if (perf.completed > 0 || perf.partial > 0) {
-                    dotColor = "bg-amber-500";
-                  } else if (perf.skipped === perf.totalScheduled) {
-                    dotColor = "bg-slate-400";
-                  } else if (perf.missed > 0) {
-                    dotColor = "bg-rose-500";
-                  }
+          <CardContent className="space-y-4">
+            <Calendar
+              mode="single"
+              month={currentMonth}
+              onMonthChange={setCurrentMonth}
+              selected={parseDateString(selectedDate)}
+              onSelect={(date) => {
+                if (date) {
+                  setSelectedDate(formatDateKey(date));
                 }
+              }}
+              weekStartsOn={weekStartsOn}
+              captionLayout="dropdown"
+              startMonth={new Date(today.slice(0, 4) ? Number(today.slice(0, 4)) - 5 : 2020, 0)}
+              endMonth={new Date(today.slice(0, 4) ? Number(today.slice(0, 4)) + 3 : 2030, 11)}
+              classNames={{
+                day: "min-w-0 p-0",
+              }}
+              components={{
+                DayButton: renderDayButton,
+              }}
+            />
 
-                return (
-                  <button
-                    key={dateStr}
-                    type="button"
-                    onClick={() => setSelectedDate(dateStr)}
-                    className={cn(
-                      "h-12 rounded-md border flex flex-col items-center justify-center gap-1 text-xs transition-colors cursor-pointer",
-                      inMonth
-                        ? "bg-card text-foreground"
-                        : "bg-muted/30 text-muted-foreground/50",
-                      isSelected
-                        ? "border-[#4A75F5] ring-1 ring-[#4A75F5]"
-                        : "border-border hover:bg-accent/60",
-                      isFuture && "opacity-65"
-                    )}
-                  >
-                    <span className="tabular-nums">{day.getDate()}</span>
-                    <span className="flex items-center gap-1">
-                      <span className={cn("h-1.5 w-1.5 rounded-full", dotColor)} />
-                      {dayTasks.length > 0 && (
-                        <span
-                          className="h-1.5 w-1.5 rounded-[1px] bg-indigo-500"
-                          title={`${dayTasks.length} task deadline(s)`}
-                        />
-                      )}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-4 pt-2 text-[11px] text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-border text-[11px] text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2 w-2 rounded-full bg-[#4A75F5]" />
                 Completed
@@ -289,8 +278,10 @@ export function HabitCalendar({
               </CardTitle>
               <CardDescription>
                 {selectedDate === today
-                  ? "Today's scheduled habits"
-                  : "Historical record — edits immediately update analytics"}
+                  ? "Today's scheduled habits and deadlines"
+                  : selectedDate > today
+                  ? "Upcoming scheduled deadlines"
+                  : "Historical record — edits update analytics"}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -310,7 +301,9 @@ export function HabitCalendar({
                           className="rounded-md border border-border p-2.5 text-xs space-y-1"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-medium truncate">{task.title}</span>
+                            <span className="font-medium truncate">
+                              {task.title}
+                            </span>
                             <div className="flex gap-1 shrink-0">
                               <Badge variant={pm.badgeVariant}>{pm.label}</Badge>
                               <Badge variant={sm.badgeVariant}>{sm.label}</Badge>
@@ -347,7 +340,7 @@ export function HabitCalendar({
         <CardHeader className="pb-3">
           <CardTitle>{selectedYear} Consistency Heatmap</CardTitle>
           <CardDescription>
-            Daily completion intensity across the full year ({selectedYear}).
+            Daily completion intensity across {selectedYear}.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -361,7 +354,12 @@ export function HabitCalendar({
                         key={cell.date}
                         type="button"
                         disabled={cell.date > today}
-                        onClick={() => setSelectedDate(cell.date)}
+                        onClick={() => {
+                          setSelectedDate(cell.date);
+                          setCurrentMonth(
+                            startOfMonth(parseDateString(cell.date))
+                          );
+                        }}
                         title={`${cell.date}: ${
                           cell.scheduled > 0
                             ? `${formatPercent(cell.rate)} (${cell.scheduled} scheduled)`
