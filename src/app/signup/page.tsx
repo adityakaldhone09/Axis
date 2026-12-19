@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { AxisLogo } from "@/components/layout/axis-logo";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -56,11 +57,8 @@ export default function SignupPage() {
     <div className="min-h-screen flex items-center justify-center bg-background px-4 py-8">
       <Card className="w-full max-w-sm">
         <CardHeader className="space-y-1">
-          <div className="flex items-center gap-2 mb-2">
-            <div className="h-7 w-7 rounded-md bg-teal-600 dark:bg-teal-500 flex items-center justify-center text-white font-semibold text-sm">
-              A
-            </div>
-            <span className="font-semibold tracking-tight">Axis</span>
+          <div className="mb-2">
+            <AxisLogo size={28} />
           </div>
           <CardTitle className="text-lg">Create account</CardTitle>
           <CardDescription>

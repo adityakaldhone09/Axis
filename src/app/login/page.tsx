@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AxisLogo } from "@/components/layout/axis-logo";
 
 function LoginForm() {
   const router = useRouter();
@@ -35,11 +36,8 @@ function LoginForm() {
   return (
     <Card className="w-full max-w-sm">
       <CardHeader className="space-y-1">
-        <div className="flex items-center gap-2 mb-2">
-          <div className="h-7 w-7 rounded-md bg-teal-600 dark:bg-teal-500 flex items-center justify-center text-white font-semibold text-sm">
-            A
-          </div>
-          <span className="font-semibold tracking-tight">Axis</span>
+        <div className="mb-2">
+          <AxisLogo size={28} />
         </div>
         <CardTitle className="text-lg">Sign in</CardTitle>
         <CardDescription>
