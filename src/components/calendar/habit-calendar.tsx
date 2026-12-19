@@ -15,7 +15,14 @@ import {
   subMonths,
 } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { Habit, HabitLog } from "@/types/database";
+import type { Habit, HabitLog, TaskWithDetails } from "@/types/database";
+import {
+  extractDateKeyFromIso,
+  formatTaskDeadline,
+  getTaskDisplayStatus,
+} from "@/lib/tasks/deadlines";
+import { TASK_PRIORITY_META, TASK_STATUS_META } from "@/lib/tasks/constants";
+import { Badge } from "@/components/ui/badge";
 import {
   computeOverallPerformance,
   evaluateOccurrences,
@@ -29,12 +36,16 @@ import { cn, formatPercent } from "@/lib/utils";
 export function HabitCalendar({
   habits,
   logs,
+  tasks = [],
   today,
+  timezone = "UTC",
   weekStartsOn = 1,
 }: {
   habits: Habit[];
   logs: HabitLog[];
+  tasks?: TaskWithDetails[];
   today: string;
+  timezone?: string;
   weekStartsOn?: 0 | 1;
 }) {
   const [currentMonth, setCurrentMonth] = React.useState(() =>
@@ -42,6 +53,21 @@ export function HabitCalendar({
   );
   const [selectedDate, setSelectedDate] = React.useState<string>(today);
   const selectedYear = currentMonth.getFullYear();
+
+  const tasksByDate = React.useMemo(() => {
+    const map = new Map<string, TaskWithDetails[]>();
+    for (const t of tasks) {
+      if (t.archived_at) continue;
+      const key = extractDateKeyFromIso(t.deadline_at, timezone);
+      if (!key) continue;
+      const arr = map.get(key) ?? [];
+      arr.push(t);
+      map.set(key, arr);
+    }
+    return map;
+  }, [tasks, timezone]);
+
+  const selectedDateTasks = tasksByDate.get(selectedDate) ?? [];
 
   const monthStart = startOfMonth(currentMonth);
   const monthEnd = endOfMonth(currentMonth);
@@ -108,9 +134,9 @@ export function HabitCalendar({
 
   const getHeatmapColor = (scheduled: number, rate: number, dateStr: string) => {
     if (dateStr > today || scheduled === 0) return "bg-muted/60";
-    if (rate >= 100) return "bg-teal-600 dark:bg-teal-500";
-    if (rate >= 66) return "bg-teal-500/75 dark:bg-teal-500/70";
-    if (rate >= 33) return "bg-teal-500/40 dark:bg-teal-500/40";
+    if (rate >= 100) return "bg-[#4A75F5]";
+    if (rate >= 66) return "bg-[#4A75F5]/70";
+    if (rate >= 33) return "bg-[#4A75F5]/35";
     if (rate > 0) return "bg-amber-500/50";
     return "bg-rose-500/35";
   };
@@ -183,11 +209,12 @@ export function HabitCalendar({
                 const isFuture = dateStr > today;
                 const isSelected = dateStr === selectedDate;
                 const perf = yearOccurrencesByDate.get(dateStr);
+                const dayTasks = tasksByDate.get(dateStr) ?? [];
 
                 let dotColor = "bg-transparent";
                 if (!isFuture && perf && perf.totalScheduled > 0) {
                   if (perf.completed === perf.totalScheduled) {
-                    dotColor = "bg-teal-600 dark:bg-teal-400";
+                    dotColor = "bg-[#4A75F5]";
                   } else if (perf.completed > 0 || perf.partial > 0) {
                     dotColor = "bg-amber-500";
                   } else if (perf.skipped === perf.totalScheduled) {
@@ -201,7 +228,6 @@ export function HabitCalendar({
                   <button
                     key={dateStr}
                     type="button"
-                    disabled={isFuture}
                     onClick={() => setSelectedDate(dateStr)}
                     className={cn(
                       "h-12 rounded-md border flex flex-col items-center justify-center gap-1 text-xs transition-colors cursor-pointer",
@@ -209,13 +235,21 @@ export function HabitCalendar({
                         ? "bg-card text-foreground"
                         : "bg-muted/30 text-muted-foreground/50",
                       isSelected
-                        ? "border-teal-600 ring-1 ring-teal-600"
+                        ? "border-[#4A75F5] ring-1 ring-[#4A75F5]"
                         : "border-border hover:bg-accent/60",
-                      isFuture && "opacity-40 cursor-not-allowed hover:bg-card"
+                      isFuture && "opacity-65"
                     )}
                   >
                     <span className="tabular-nums">{day.getDate()}</span>
-                    <span className={cn("h-1.5 w-1.5 rounded-full", dotColor)} />
+                    <span className="flex items-center gap-1">
+                      <span className={cn("h-1.5 w-1.5 rounded-full", dotColor)} />
+                      {dayTasks.length > 0 && (
+                        <span
+                          className="h-1.5 w-1.5 rounded-[1px] bg-indigo-500"
+                          title={`${dayTasks.length} task deadline(s)`}
+                        />
+                      )}
+                    </span>
                   </button>
                 );
               })}
@@ -223,7 +257,7 @@ export function HabitCalendar({
 
             <div className="flex flex-wrap items-center gap-4 pt-2 text-[11px] text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-teal-600" />
+                <span className="h-2 w-2 rounded-full bg-[#4A75F5]" />
                 Completed
               </span>
               <span className="inline-flex items-center gap-1.5">
@@ -237,6 +271,10 @@ export function HabitCalendar({
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2 w-2 rounded-full bg-rose-500" />
                 Missed
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-[1px] bg-indigo-500" />
+                Task deadline
               </span>
             </div>
           </CardContent>
@@ -255,13 +293,50 @@ export function HabitCalendar({
                   : "Historical record — edits immediately update analytics"}
               </CardDescription>
             </CardHeader>
-            <CardContent>
-              <DailyTracker
-                habits={habits}
-                logs={logs}
-                trackingDate={selectedDate}
-                compact
-              />
+            <CardContent className="space-y-4">
+              {selectedDateTasks.length > 0 && (
+                <div className="space-y-2 pb-3 border-b border-border">
+                  <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                    Task Deadlines ({selectedDateTasks.length})
+                  </p>
+                  <div className="space-y-2">
+                    {selectedDateTasks.map((task) => {
+                      const ds = getTaskDisplayStatus(task);
+                      const sm = TASK_STATUS_META[ds];
+                      const pm = TASK_PRIORITY_META[task.priority];
+                      return (
+                        <div
+                          key={task.id}
+                          className="rounded-md border border-border p-2.5 text-xs space-y-1"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-medium truncate">{task.title}</span>
+                            <div className="flex gap-1 shrink-0">
+                              <Badge variant={pm.badgeVariant}>{pm.label}</Badge>
+                              <Badge variant={sm.badgeVariant}>{sm.label}</Badge>
+                            </div>
+                          </div>
+                          <p className="text-[11px] text-muted-foreground tabular-nums">
+                            {formatTaskDeadline(task.deadline_at, timezone)}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+              {selectedDate <= today ? (
+                <DailyTracker
+                  habits={habits}
+                  logs={logs}
+                  trackingDate={selectedDate}
+                  compact
+                />
+              ) : (
+                <p className="text-xs text-muted-foreground py-4 text-center">
+                  Future date — habit tracking opens on this day.
+                </p>
+              )}
             </CardContent>
           </Card>
         </div>

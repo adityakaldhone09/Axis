@@ -12,7 +12,16 @@ import {
   CartesianGrid,
 } from "recharts";
 import { ArrowRight, Flame, Plus, CheckCircle2 } from "lucide-react";
-import type { Habit, HabitLog } from "@/types/database";
+import type { Habit, HabitLog, TaskWithDetails } from "@/types/database";
+import {
+  formatTaskDeadline,
+  getTaskDisplayStatus,
+  isTaskDueToday,
+  isTaskOverdue,
+  isTaskUpcoming,
+} from "@/lib/tasks/deadlines";
+import { TASK_PRIORITY_META, TASK_STATUS_META } from "@/lib/tasks/constants";
+import { Badge } from "@/components/ui/badge";
 import {
   computeDailyTimeSeries,
   computeHabitWisePerformance,
@@ -29,13 +38,17 @@ import { formatPercent } from "@/lib/utils";
 export function DashboardOverview({
   habits,
   logs,
+  tasks = [],
   today,
+  timezone = "UTC",
   displayName,
   weekStartsOn = 1,
 }: {
   habits: Habit[];
   logs: HabitLog[];
+  tasks?: TaskWithDetails[];
   today: string;
+  timezone?: string;
   displayName?: string | null;
   weekStartsOn?: 0 | 1;
 }) {
@@ -85,6 +98,19 @@ export function DashboardOverview({
     return computeDailyTimeSeries(habits, logs, start, today, today);
   }, [habits, logs, today]);
 
+  const taskSummary = React.useMemo(() => {
+    const active = tasks.filter((t) => !t.archived_at);
+    const overdue = active.filter((t) => isTaskOverdue(t));
+    const dueToday = active.filter(
+      (t) => !isTaskOverdue(t) && t.status !== "completed" && isTaskDueToday(t, today, timezone)
+    );
+    const upcoming = active
+      .filter((t) => isTaskUpcoming(t, today, timezone))
+      .slice(0, 4);
+    const completed = active.filter((t) => t.status === "completed").length;
+    return { total: active.length, overdue, dueToday, upcoming, completed };
+  }, [tasks, today, timezone]);
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -93,7 +119,7 @@ export function DashboardOverview({
             {displayName ? `Welcome back, ${displayName}` : "Dashboard"}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Intent → Execution → Measurement → Analysis → Improvement
+            Daily habit consistency and upcoming task deadlines at a glance.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -199,8 +225,8 @@ export function DashboardOverview({
                 <AreaChart data={last14Days}>
                   <defs>
                     <linearGradient id="axisTeal" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#0d9488" stopOpacity={0.25} />
-                      <stop offset="95%" stopColor="#0d9488" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#4A75F5" stopOpacity={0.25} />
+                      <stop offset="95%" stopColor="#4A75F5" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
@@ -226,7 +252,7 @@ export function DashboardOverview({
                     type="monotone"
                     dataKey="completionRate"
                     name="Completion %"
-                    stroke="#0d9488"
+                    stroke="#4A75F5"
                     strokeWidth={2}
                     fill="url(#axisTeal)"
                   />
@@ -290,7 +316,7 @@ export function DashboardOverview({
                       </div>
                     </div>
                     <div className="flex items-center gap-1 text-xs font-semibold tabular-nums shrink-0">
-                      <Flame className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
+                      <Flame className="h-3.5 w-3.5 text-[#4A75F5]" />
                       <span>{hp.currentStreak}d</span>
                     </div>
                   </div>
@@ -300,6 +326,66 @@ export function DashboardOverview({
           </CardContent>
         </Card>
       </div>
+
+      {/* Tasks & Deadlines Summary (kept separate from habit consistency) */}
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <div>
+            <CardTitle>Tasks &amp; Deadlines</CardTitle>
+            <CardDescription>
+              {taskSummary.completed} completed · {taskSummary.dueToday.length} due today ·{" "}
+              {taskSummary.overdue.length} overdue (tracked separately from habits)
+            </CardDescription>
+          </div>
+          <Link
+            href="/tasks"
+            className="text-xs font-medium text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
+          >
+            View tasks
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </CardHeader>
+        <CardContent>
+          {taskSummary.overdue.length === 0 &&
+          taskSummary.dueToday.length === 0 &&
+          taskSummary.upcoming.length === 0 ? (
+            <p className="text-xs text-muted-foreground py-4 text-center">
+              No pending task deadlines. Add tasks in{" "}
+              <Link href="/tasks" className="underline underline-offset-4">
+                Tasks &amp; Deadlines
+              </Link>
+              .
+            </p>
+          ) : (
+            <div className="divide-y divide-border">
+              {[...taskSummary.overdue, ...taskSummary.dueToday, ...taskSummary.upcoming]
+                .slice(0, 6)
+                .map((task) => {
+                  const ds = getTaskDisplayStatus(task);
+                  const sm = TASK_STATUS_META[ds];
+                  const pm = TASK_PRIORITY_META[task.priority];
+                  return (
+                    <div
+                      key={task.id}
+                      className="flex items-center justify-between gap-3 py-2.5 text-sm"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-medium truncate">{task.title}</p>
+                        <p className="text-xs text-muted-foreground tabular-nums">
+                          {formatTaskDeadline(task.deadline_at, timezone)}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <Badge variant={pm.badgeVariant}>{pm.label}</Badge>
+                        <Badge variant={sm.badgeVariant}>{sm.label}</Badge>
+                      </div>
+                    </div>
+                  );
+                })}
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

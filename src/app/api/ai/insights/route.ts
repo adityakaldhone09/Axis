@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getWorkspaceContext } from "@/lib/data/workspace";
+import { getTasksContext } from "@/lib/data/tasks";
+import {
+  formatTaskDeadline,
+  isTaskDueToday,
+  isTaskOverdue,
+} from "@/lib/tasks/deadlines";
 import {
   computeHabitWisePerformance,
   computeMonthlyTimeSeries,
@@ -31,11 +37,41 @@ function buildDeterministicAnswer(
       missed: number;
     }>;
     monthlySeries: Array<{ label: string; completionRate: number; scheduled: number }>;
+    taskSummary: {
+      totalActive: number;
+      overdue: Array<{ title: string; priority: string; deadline: string }>;
+      dueToday: Array<{ title: string; priority: string; deadline: string }>;
+      completedThisMonth: number;
+    };
   }
 ): string {
   const q = question.toLowerCase();
-  const { monthRate, prevMonthRate, weekRate, habitSummaries, monthlySeries } =
+  const { monthRate, prevMonthRate, weekRate, habitSummaries, monthlySeries, taskSummary } =
     contextSummary;
+
+  if (q.includes("overdue")) {
+    if (taskSummary.overdue.length === 0) {
+      return "You have **0 overdue tasks**. All scheduled deadlines are on track.";
+    }
+    const list = taskSummary.overdue
+      .map((t) => `- **${t.title}** (${t.priority}, due ${t.deadline})`)
+      .join("\n");
+    return `You currently have **${taskSummary.overdue.length} overdue task(s)**:\n${list}`;
+  }
+
+  if (q.includes("task") || q.includes("deadline") || q.includes("today") || q.includes("prioritize")) {
+    const overdueLines = taskSummary.overdue.map(
+      (t) => `- [OVERDUE] **${t.title}** (${t.priority}, due ${t.deadline})`
+    );
+    const todayLines = taskSummary.dueToday.map(
+      (t) => `- [DUE TODAY] **${t.title}** (${t.priority}, due ${t.deadline})`
+    );
+    const combined = [...overdueLines, ...todayLines];
+    if (combined.length === 0) {
+      return `You have no overdue or due-today tasks right now (${taskSummary.totalActive} active tasks, ${taskSummary.completedThisMonth} completed this month).`;
+    }
+    return `Here are your highest-urgency tasks right now:\n${combined.join("\n")}`;
+  }
 
   if (habitSummaries.length === 0) {
     return "You don't have any habits or tracking logs recorded yet. Create a habit and log your daily execution to unlock data-backed insights.";
@@ -102,6 +138,22 @@ export async function POST(req: Request) {
         { status: 401 }
       );
     }
+
+    const tasksCtx = await getTasksContext({
+      timezone: ctx.timezone,
+      weekStartsOn: ctx.settings?.week_starts_on ?? 1,
+    });
+    const activeTasks = tasksCtx.tasks.filter((t) => !t.archived_at);
+    const overdueTasks = activeTasks.filter((t) => isTaskOverdue(t));
+    const dueTodayTasks = activeTasks.filter(
+      (t) => !isTaskOverdue(t) && t.status !== "completed" && isTaskDueToday(t, ctx.today, ctx.timezone)
+    );
+    const completedThisMonth = activeTasks.filter(
+      (t) =>
+        t.status === "completed" &&
+        t.completed_at &&
+        t.completed_at.slice(0, 7) === ctx.today.slice(0, 7)
+    ).length;
 
     const weekStartsOn = ctx.settings?.week_starts_on ?? 1;
     const monthBounds = getPeriodBounds("monthly", ctx.today, weekStartsOn);
@@ -172,6 +224,20 @@ export async function POST(req: Request) {
         completionRate: m.completionRate,
         scheduled: m.scheduled,
       })),
+      taskSummary: {
+        totalActive: activeTasks.length,
+        overdue: overdueTasks.map((t) => ({
+          title: t.title,
+          priority: t.priority,
+          deadline: formatTaskDeadline(t.deadline_at, ctx.timezone),
+        })),
+        dueToday: dueTodayTasks.map((t) => ({
+          title: t.title,
+          priority: t.priority,
+          deadline: formatTaskDeadline(t.deadline_at, ctx.timezone),
+        })),
+        completedThisMonth,
+      },
     };
 
     const apiKey = process.env.GEMINI_API_KEY;

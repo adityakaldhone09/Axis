@@ -11,9 +11,10 @@ import { Badge } from "@/components/ui/badge";
 const SUGGESTED_QUESTIONS = [
   "How consistent was I this month?",
   "Which habit am I neglecting?",
+  "What tasks do I need to finish today?",
+  "Which tasks are overdue?",
   "What was my best-performing month this year?",
   "How many hours or units did I log this month?",
-  "Compare my performance with last month.",
 ];
 
 interface Message {
@@ -81,7 +82,7 @@ export function AiInsightsClient() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+            <Sparkles className="h-4 w-4 text-[#4A75F5]" />
             Ask Axis
           </CardTitle>
           <CardDescription>

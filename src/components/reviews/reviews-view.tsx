@@ -3,7 +3,8 @@
 import * as React from "react";
 import { subDays, subMonths, addDays, addMonths, format } from "date-fns";
 import { ChevronLeft, ChevronRight, ArrowUpRight, ArrowDownRight } from "lucide-react";
-import type { Habit, HabitLog } from "@/types/database";
+import type { Habit, HabitLog, TaskWithDetails } from "@/types/database";
+import { computeTaskAnalytics } from "@/lib/tasks/deadlines";
 import {
   computeHabitWisePerformance,
   computeOverallPerformance,
@@ -23,12 +24,16 @@ import { formatPercent } from "@/lib/utils";
 export function ReviewsView({
   habits,
   logs,
+  tasks = [],
   today,
+  timezone = "UTC",
   weekStartsOn = 1,
 }: {
   habits: Habit[];
   logs: HabitLog[];
+  tasks?: TaskWithDetails[];
   today: string;
+  timezone?: string;
   weekStartsOn?: 0 | 1;
 }) {
   const [tab, setTab] = React.useState("weekly");
@@ -37,6 +42,18 @@ export function ReviewsView({
 
   const weekBounds = getPeriodBounds("weekly", weekRef, weekStartsOn);
   const monthBounds = getPeriodBounds("monthly", monthRef, weekStartsOn);
+
+  const weeklyTasks = React.useMemo(
+    () =>
+      computeTaskAnalytics(tasks, weekBounds.start, weekBounds.end, timezone),
+    [tasks, weekBounds.start, weekBounds.end, timezone]
+  );
+
+  const monthlyTasks = React.useMemo(
+    () =>
+      computeTaskAnalytics(tasks, monthBounds.start, monthBounds.end, timezone),
+    [tasks, monthBounds.start, monthBounds.end, timezone]
+  );
 
   const weeklySummary = React.useMemo(() => {
     const occs = evaluateOccurrences(
@@ -281,6 +298,33 @@ export function ReviewsView({
               </CardContent>
             </Card>
           </div>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Tasks &amp; Deadlines (Weekly)</CardTitle>
+              <CardDescription>
+                Tracked separately from recurring habits
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid grid-cols-3 gap-4 text-center tabular-nums">
+              <div>
+                <p className="text-xl font-semibold text-[#4A75F5]">
+                  {weeklyTasks.totalCompleted}
+                </p>
+                <p className="text-xs text-muted-foreground">Completed</p>
+              </div>
+              <div>
+                <p className="text-xl font-semibold">{weeklyTasks.pendingCount}</p>
+                <p className="text-xs text-muted-foreground">Pending</p>
+              </div>
+              <div>
+                <p className="text-xl font-semibold text-rose-600 dark:text-rose-400">
+                  {weeklyTasks.overdueCount}
+                </p>
+                <p className="text-xs text-muted-foreground">Overdue</p>
+              </div>
+            </CardContent>
+          </Card>
         </TabsContent>
 
         <TabsContent value="monthly" className="space-y-4">
@@ -329,7 +373,7 @@ export function ReviewsView({
                 {monthlySummary.delta !== null ? (
                   <p className="text-xs flex items-center gap-1 text-muted-foreground tabular-nums">
                     {monthlySummary.delta >= 0 ? (
-                      <ArrowUpRight className="h-3.5 w-3.5 text-teal-600" />
+                      <ArrowUpRight className="h-3.5 w-3.5 text-[#4A75F5]" />
                     ) : (
                       <ArrowDownRight className="h-3.5 w-3.5 text-rose-500" />
                     )}
@@ -419,6 +463,32 @@ export function ReviewsView({
                   ))}
                 </div>
               )}
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Tasks &amp; Deadlines (Monthly)</CardTitle>
+              <CardDescription>
+                {monthlyTasks.onTimeCompleted} on time · {monthlyTasks.lateCompleted} late (separate from habit consistency)
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid grid-cols-3 gap-4 text-center tabular-nums">
+              <div>
+                <p className="text-xl font-semibold text-[#4A75F5]">
+                  {monthlyTasks.totalCompleted}
+                </p>
+                <p className="text-xs text-muted-foreground">Completed</p>
+              </div>
+              <div>
+                <p className="text-xl font-semibold">{monthlyTasks.pendingCount}</p>
+                <p className="text-xs text-muted-foreground">Pending</p>
+              </div>
+              <div>
+                <p className="text-xl font-semibold text-rose-600 dark:text-rose-400">
+                  {monthlyTasks.overdueCount}
+                </p>
+                <p className="text-xs text-muted-foreground">Overdue</p>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>

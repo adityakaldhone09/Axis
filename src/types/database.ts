@@ -87,3 +87,84 @@ export interface UserSettings {
 export interface HabitWithReminder extends Habit {
   reminder?: HabitReminder | null;
 }
+
+// Tasks & Deadlines Module
+export type TaskPriority = "low" | "medium" | "high" | "urgent";
+export type TaskStatus =
+  | "not_started"
+  | "in_progress"
+  | "completed"
+  | "cancelled"
+  | "on_hold";
+export type TaskDerivedStatus = TaskStatus | "overdue";
+export type TaskProgressMode = "percentage" | "subtask";
+export type TaskReminderStatus = "pending" | "sent" | "cancelled";
+
+export interface TaskCategory {
+  id: string;
+  user_id: string;
+  name: string;
+  color: string;
+  created_at: string;
+}
+
+export interface Task {
+  id: string;
+  user_id: string;
+  title: string;
+  description: string | null;
+  category_id: string | null;
+  priority: TaskPriority;
+  status: TaskStatus;
+  start_at: string | null;
+  deadline_at: string | null;
+  original_deadline_at: string | null;
+  completed_at: string | null;
+  estimated_duration: number | null; // minutes
+  progress_percentage: number; // 0..100
+  progress_mode: TaskProgressMode;
+  tags: string[];
+  project_group: string | null;
+  created_at: string;
+  updated_at: string;
+  archived_at: string | null;
+}
+
+export interface TaskSubtask {
+  id: string;
+  task_id: string;
+  user_id: string;
+  title: string;
+  is_completed: boolean;
+  completed_at: string | null;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TaskReminder {
+  id: string;
+  task_id: string;
+  user_id: string;
+  reminder_at: string;
+  is_enabled: boolean;
+  notification_status: TaskReminderStatus;
+  created_at: string;
+}
+
+export interface TaskDeadlineChange {
+  id: string;
+  task_id: string;
+  user_id: string;
+  previous_deadline_at: string | null;
+  new_deadline_at: string | null;
+  reason: string | null;
+  created_at: string;
+}
+
+export interface TaskWithDetails extends Task {
+  category?: TaskCategory | null;
+  subtasks: TaskSubtask[];
+  reminders: TaskReminder[];
+  deadline_history?: TaskDeadlineChange[];
+}
