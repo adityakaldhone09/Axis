@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import { AppShell } from "@/components/layout/app-shell";
 import { getWorkspaceContext } from "@/lib/data/workspace";
+import AppLoading from "./loading";
 
 export default async function AppGroupLayout({
   children,
@@ -15,7 +17,7 @@ export default async function AppGroupLayout({
       supabaseConfigured={ctx.configured}
       isDemo={ctx.isDemo}
     >
-      {children}
+      <Suspense fallback={<AppLoading />}>{children}</Suspense>
     </AppShell>
   );
 }
