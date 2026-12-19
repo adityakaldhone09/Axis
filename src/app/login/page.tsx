@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { signInAction, enterDemoModeAction } from "@/app/actions/auth";
+import { signInAction } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -74,13 +74,6 @@ function LoginForm() {
             {loading ? "Signing in..." : "Sign in"}
           </Button>
         </form>
-        <div className="mt-3">
-          <form action={enterDemoModeAction}>
-            <Button type="submit" variant="outline" className="w-full">
-              Try Demo Account (demo@axis.app)
-            </Button>
-          </form>
-        </div>
         <p className="mt-4 text-center text-xs text-muted-foreground">
           Don&apos;t have an account?{" "}
           <Link href="/signup" className="font-medium text-foreground underline underline-offset-4">

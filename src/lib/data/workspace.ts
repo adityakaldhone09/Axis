@@ -1,10 +1,8 @@
 import { cache } from "react";
-import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getTodayInTimezone } from "@/lib/date/timezone";
-import { DEMO_USER, getDemoWorkspaceData } from "@/lib/data/demo";
 import type {
   HabitLog,
   HabitReminder,
@@ -16,7 +14,6 @@ import type {
 
 export interface WorkspaceContext {
   configured: boolean;
-  isDemo: boolean;
   user: { id: string; email?: string | null } | null;
   profile: Profile | null;
   settings: UserSettings | null;
@@ -29,20 +26,16 @@ export interface WorkspaceContext {
 
 /**
  * Request-scoped cached auth lookup so supabase.auth.getUser() is called
- * at most once per server render instead of once per layout/page/loader.
+ * at most once per server render.
  */
 export const getCachedAuthUser = cache(async () => {
   await connection();
-  const cookieStore = await cookies();
-  const isDemoCookie = cookieStore.get("axis_demo")?.value === "1";
   const configured = isSupabaseConfigured();
 
   if (!configured) {
     return {
       configured: false,
-      isDemoCookie,
       user: null as { id: string; email?: string | null } | null,
-      cookieStore,
     };
   }
 
@@ -53,32 +46,19 @@ export const getCachedAuthUser = cache(async () => {
 
   return {
     configured: true,
-    isDemoCookie,
     user: user ? { id: user.id, email: user.email } : null,
-    cookieStore,
   };
 });
 
 /**
- * Lightweight user/profile loader for AppShell so layouts do not fetch
- * all habits, reminders, and historical logs on every navigation.
+ * Lightweight user/profile loader for AppShell.
  */
 export const getShellUser = cache(async () => {
-  const { configured, isDemoCookie, user } = await getCachedAuthUser();
-
-  if (!user && isDemoCookie) {
-    return {
-      configured,
-      isDemo: true,
-      userEmail: DEMO_USER.email,
-      displayName: "Alex Rivera (Demo)",
-    };
-  }
+  const { configured, user } = await getCachedAuthUser();
 
   if (!configured || !user) {
     return {
       configured,
-      isDemo: false,
       userEmail: null,
       displayName: null,
     };
@@ -93,61 +73,17 @@ export const getShellUser = cache(async () => {
 
   return {
     configured: true,
-    isDemo: false,
     userEmail: user.email ?? null,
     displayName: (profile?.display_name as string | null) ?? null,
   };
 });
 
 const _loadFullWorkspace = cache(async (): Promise<WorkspaceContext> => {
-  const { configured, isDemoCookie, user, cookieStore } =
-    await getCachedAuthUser();
-
-  const buildDemoContext = (): WorkspaceContext => {
-    const today = getTodayInTimezone("UTC");
-    const demo = getDemoWorkspaceData(today);
-
-    let mergedLogs = demo.logs;
-    const rawOverrides = cookieStore.get("axis_demo_logs")?.value;
-    if (rawOverrides) {
-      try {
-        const overrides = JSON.parse(rawOverrides) as Record<
-          string,
-          HabitLog | null
-        >;
-        const map = new Map<string, HabitLog>();
-        for (const log of demo.logs) {
-          map.set(`${log.habit_id}::${log.tracking_date}`, log);
-        }
-        for (const [key, val] of Object.entries(overrides)) {
-          if (val === null) map.delete(key);
-          else map.set(key, val);
-        }
-        mergedLogs = Array.from(map.values());
-      } catch {
-        // ignore malformed cookie
-      }
-    }
-
-    return {
-      configured,
-      isDemo: true,
-      user: DEMO_USER,
-      profile: demo.profile,
-      settings: demo.settings,
-      timezone: "UTC",
-      today,
-      habits: demo.habits,
-      logs: mergedLogs,
-      reviews: [],
-    };
-  };
+  const { configured, user } = await getCachedAuthUser();
 
   if (!configured || !user) {
-    if (isDemoCookie) return buildDemoContext();
     return {
       configured,
-      isDemo: false,
       user: null,
       profile: null,
       settings: null,
@@ -161,7 +97,6 @@ const _loadFullWorkspace = cache(async (): Promise<WorkspaceContext> => {
 
   const supabase = await createClient();
 
-  // Fetch all workspace tables in a single parallel round-trip
   const [profileRes, settingsRes, habitsRes, remindersRes, logsRes] =
     await Promise.all([
       supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
@@ -204,7 +139,6 @@ const _loadFullWorkspace = cache(async (): Promise<WorkspaceContext> => {
 
   return {
     configured: true,
-    isDemo: false,
     user: { id: user.id, email: user.email },
     profile,
     settings,

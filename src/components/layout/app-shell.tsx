@@ -43,13 +43,11 @@ export function AppShell({
   userEmail,
   displayName,
   supabaseConfigured,
-  isDemo = false,
 }: {
   children: React.ReactNode;
   userEmail?: string | null;
   displayName?: string | null;
   supabaseConfigured: boolean;
-  isDemo?: boolean;
 }) {
   const pathname = usePathname();
   const { theme, setTheme } = useTheme();
@@ -123,7 +121,7 @@ export function AppShell({
                 className="w-full justify-start text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100"
               >
                 <LogOut className="h-4 w-4 mr-2" />
-                {isDemo ? "Exit demo" : "Sign out"}
+                Sign out
               </Button>
             </form>
           ) : (
@@ -208,7 +206,7 @@ export function AppShell({
                 className="w-full justify-start min-h-[44px] text-zinc-400 hover:bg-white/10 hover:text-white"
               >
                 <LogOut className="h-4 w-4 mr-2" />
-                {isDemo ? "Exit demo" : "Sign out"}
+                Sign out
               </Button>
             </form>
           )}
@@ -217,16 +215,7 @@ export function AppShell({
 
       {/* Main Content */}
       <main className="flex-1 min-w-0 md:pl-60">
-        {isDemo && (
-          <div className="border-b border-[#4A75F5]/25 bg-[#4A75F5]/10 px-4 py-2 text-xs text-[#2648B3] dark:text-[#9CB6FF] flex items-center justify-between gap-2">
-            <span>
-              Viewing <strong>Demo Account</strong> (
-              <code className="font-mono">demo@axis.app</code>) with 60 days of
-              sample tracking history. Today&apos;s logs are interactive.
-            </span>
-          </div>
-        )}
-        {!supabaseConfigured && !isDemo && (
+        {!supabaseConfigured && (
           <div className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             <span>

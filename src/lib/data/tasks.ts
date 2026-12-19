@@ -1,8 +1,8 @@
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { getTodayInTimezone } from "@/lib/date/timezone";
-import { getDemoTasksData } from "@/lib/data/demo-tasks";
 import { getCachedAuthUser } from "@/lib/data/workspace";
+import { DEFAULT_TASK_CATEGORIES } from "@/lib/tasks/constants";
 import type {
   Task,
   TaskCategory,
@@ -14,7 +14,6 @@ import type {
 
 export interface TasksContext {
   schemaReady: boolean;
-  isDemo: boolean;
   timezone: string;
   today: string;
   weekStartsOn: 0 | 1;
@@ -23,11 +22,10 @@ export interface TasksContext {
 }
 
 const _loadRawTasks = cache(async () => {
-  const { configured, isDemoCookie, user } = await getCachedAuthUser();
+  const { configured, user } = await getCachedAuthUser();
 
   if (!configured || !user) {
     return {
-      isDemo: isDemoCookie,
       schemaReady: true,
       categories: [] as TaskCategory[],
       tasks: [] as TaskWithDetails[],
@@ -61,14 +59,34 @@ const _loadRawTasks = cache(async () => {
 
   if (tasksRes.error?.code === "PGRST205") {
     return {
-      isDemo: false,
       schemaReady: false,
       categories: [] as TaskCategory[],
       tasks: [] as TaskWithDetails[],
     };
   }
 
-  const categories = (catRes.data as TaskCategory[] | null) ?? [];
+  let categories = (catRes.data as TaskCategory[] | null) ?? [];
+
+  // Dynamically seed default task categories in PostgreSQL on first visit
+  if (categories.length === 0 && !catRes.error) {
+    const { data: seeded } = await supabase
+      .from("task_categories")
+      .upsert(
+        DEFAULT_TASK_CATEGORIES.map((c) => ({
+          user_id: user.id,
+          name: c.name,
+          color: c.color,
+        })),
+        { onConflict: "user_id,name" }
+      )
+      .select("*");
+    if (seeded) {
+      categories = (seeded as TaskCategory[]).sort((a, b) =>
+        a.name.localeCompare(b.name)
+      );
+    }
+  }
+
   const catMap = new Map(categories.map((c) => [c.id, c]));
 
   const subMap = new Map<string, TaskSubtask[]>();
@@ -103,7 +121,6 @@ const _loadRawTasks = cache(async () => {
   );
 
   return {
-    isDemo: false,
     schemaReady: true,
     categories,
     tasks,
@@ -119,22 +136,8 @@ export async function getTasksContext(options?: {
   const raw = await _loadRawTasks();
   const today = getTodayInTimezone(timezone);
 
-  if (raw.isDemo) {
-    const demo = getDemoTasksData(today);
-    return {
-      schemaReady: true,
-      isDemo: true,
-      timezone,
-      today,
-      weekStartsOn,
-      categories: demo.categories,
-      tasks: demo.tasks,
-    };
-  }
-
   return {
     schemaReady: raw.schemaReady,
-    isDemo: false,
     timezone,
     today,
     weekStartsOn,

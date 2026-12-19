@@ -24,7 +24,6 @@ export default async function TasksPage() {
       timezone={ws.timezone}
       weekStartsOn={ws.settings?.week_starts_on ?? 1}
       schemaReady={tasksCtx.schemaReady}
-      isDemo={tasksCtx.isDemo}
     />
   );
 }

@@ -1,6 +1,5 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -13,8 +12,7 @@ export async function signInAction(formData: {
 }) {
   if (!isSupabaseConfigured()) {
     return {
-      error:
-        "Supabase is not configured. Add environment variables in .env.local or use the Demo Account.",
+      error: "Supabase is not configured. Add your environment variables in .env.local.",
     };
   }
 
@@ -33,10 +31,6 @@ export async function signInAction(formData: {
     return { error: error.message };
   }
 
-  const cookieStore = await cookies();
-  cookieStore.delete("axis_demo");
-  cookieStore.delete("axis_demo_logs");
-
   revalidatePath("/", "layout");
   return { success: true };
 }
@@ -49,8 +43,7 @@ export async function signUpAction(formData: {
 }) {
   if (!isSupabaseConfigured()) {
     return {
-      error:
-        "Supabase is not configured. Add environment variables in .env.local or use the Demo Account.",
+      error: "Supabase is not configured. Add your environment variables in .env.local.",
     };
   }
 
@@ -77,31 +70,11 @@ export async function signUpAction(formData: {
     return { error: error.message };
   }
 
-  const cookieStore = await cookies();
-  cookieStore.delete("axis_demo");
-  cookieStore.delete("axis_demo_logs");
-
   revalidatePath("/", "layout");
   return { success: true };
 }
 
-export async function enterDemoModeAction() {
-  const cookieStore = await cookies();
-  cookieStore.set("axis_demo", "1", {
-    path: "/",
-    httpOnly: true,
-    sameSite: "lax",
-    maxAge: 60 * 60 * 24 * 7,
-  });
-  revalidatePath("/", "layout");
-  redirect("/dashboard");
-}
-
 export async function signOutAction() {
-  const cookieStore = await cookies();
-  cookieStore.delete("axis_demo");
-  cookieStore.delete("axis_demo_logs");
-
   if (isSupabaseConfigured()) {
     const supabase = await createClient();
     await supabase.auth.signOut();

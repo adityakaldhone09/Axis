@@ -17,7 +17,6 @@ export default async function AppGroupLayout({
       userEmail={shell.userEmail}
       displayName={shell.displayName}
       supabaseConfigured={shell.configured}
-      isDemo={shell.isDemo}
     >
       <Suspense fallback={<AppLoading />}>{children}</Suspense>
     </AppShell>
