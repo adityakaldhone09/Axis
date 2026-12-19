@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { fallbackParseTask, type ParsedTaskDraft } from "@/lib/ai/task-parser";
+import { generateGeminiText, getGeminiApiKey } from "@/lib/ai/gemini";
 import { getTodayInTimezone } from "@/lib/date/timezone";
 
 const reqSchema = z.object({
@@ -20,9 +21,7 @@ export async function POST(req: Request) {
     }
 
     const { prompt, timezone } = parsed.data;
-    const apiKey = process.env.GEMINI_API_KEY;
-
-    if (!apiKey) {
+    if (!getGeminiApiKey()) {
       return NextResponse.json({
         draft: fallbackParseTask(prompt, timezone),
       });
@@ -46,31 +45,10 @@ Return ONLY valid JSON with these keys:
   "reminder_offset": one of ["none", "15m", "1h", "1d"]
 }`;
 
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
-        apiKey
-      )}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [
-            { role: "user", parts: [{ text: `${systemPrompt}\n\nTask: "${prompt}"` }] },
-          ],
-          generationConfig: {
-            responseMimeType: "application/json",
-            temperature: 0.1,
-          },
-        }),
-      }
+    const text = await generateGeminiText(
+      `${systemPrompt}\n\nTask: "${prompt}"`,
+      { json: true, temperature: 0.1 }
     );
-
-    if (!res.ok) {
-      return NextResponse.json({ draft: fallbackParseTask(prompt, timezone) });
-    }
-
-    const json = await res.json();
-    const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!text) {
       return NextResponse.json({ draft: fallbackParseTask(prompt, timezone) });
     }

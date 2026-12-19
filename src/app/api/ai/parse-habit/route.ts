@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { fallbackParseHabit, type ParsedHabitDraft } from "@/lib/ai/habit-parser";
+import { generateGeminiText, getGeminiApiKey } from "@/lib/ai/gemini";
 import { getTodayInTimezone } from "@/lib/date/timezone";
 
 const requestSchema = z.object({
@@ -20,9 +21,7 @@ export async function POST(req: Request) {
     }
 
     const { prompt, timezone } = parsed.data;
-    const apiKey = process.env.GEMINI_API_KEY;
-
-    if (!apiKey) {
+    if (!getGeminiApiKey()) {
       return NextResponse.json({
         draft: fallbackParseHabit(prompt, timezone),
       });
@@ -47,36 +46,10 @@ Return ONLY valid JSON with these exact keys:
   "reminder_time": "HH:MM" 24-hour string or null
 }`;
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
-        apiKey
-      )}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [
-            {
-              role: "user",
-              parts: [{ text: `${systemInstruction}\n\nUser goal: "${prompt}"` }],
-            },
-          ],
-          generationConfig: {
-            responseMimeType: "application/json",
-            temperature: 0.1,
-          },
-        }),
-      }
+    const text = await generateGeminiText(
+      `${systemInstruction}\n\nUser goal: "${prompt}"`,
+      { json: true, temperature: 0.1 }
     );
-
-    if (!response.ok) {
-      return NextResponse.json({
-        draft: fallbackParseHabit(prompt, timezone),
-      });
-    }
-
-    const json = await response.json();
-    const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!text) {
       return NextResponse.json({
         draft: fallbackParseHabit(prompt, timezone),
