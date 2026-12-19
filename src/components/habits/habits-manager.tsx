@@ -7,9 +7,12 @@ import {
   Pause,
   Play,
   Archive,
+  CalendarDays,
+  CheckCircle2,
   Trash2,
   Pencil,
   Bell,
+  Target,
 } from "lucide-react";
 import { toast } from "sonner";
 import type { HabitStatus, HabitWithReminder } from "@/types/database";
@@ -23,6 +26,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { HabitIcon } from "@/components/habits/habit-icon";
 import { HabitFormDialog } from "@/components/habits/habit-form-dialog";
 
@@ -148,26 +152,18 @@ export function HabitsManager({
       </div>
 
       {filtered.length === 0 ? (
-        <Card>
-          <CardContent className="py-12 text-center space-y-3">
-            <p className="text-sm font-medium">No habits match your filters</p>
-            <p className="text-xs text-muted-foreground max-w-md mx-auto">
-              Create your first habit manually or describe a goal in natural
-              language to get started.
-            </p>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setEditingHabit(null);
-                setDialogOpen(true);
-              }}
-            >
-              <Plus className="h-4 w-4 mr-1.5" />
-              Create habit
-            </Button>
-          </CardContent>
-        </Card>
+        <EmptyState
+          title="No habits match your filters"
+          description="Create a habit manually or describe your goal in plain English to start tracking daily execution."
+          icons={[CalendarDays, Target, CheckCircle2]}
+          action={{
+            label: "Create habit",
+            onClick: () => {
+              setEditingHabit(null);
+              setDialogOpen(true);
+            },
+          }}
+        />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filtered.map((habit) => (

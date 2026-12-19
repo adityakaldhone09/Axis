@@ -3,6 +3,7 @@
 import * as React from "react";
 import { format } from "date-fns";
 import {
+  CalendarCheck2,
   Check,
   Minus,
   RotateCcw,
@@ -22,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Progress } from "@/components/ui/progress";
 import { HabitIcon } from "@/components/habits/habit-icon";
 import { formatPercent } from "@/lib/utils";
@@ -173,14 +175,12 @@ export function DailyTracker({
       </Card>
 
       {scheduledHabits.length === 0 ? (
-        <Card>
-          <CardContent className="py-10 text-center space-y-1">
-            <p className="text-sm font-medium">No habits scheduled for this date</p>
-            <p className="text-xs text-muted-foreground">
-              Rest days do not count against your consistency.
-            </p>
-          </CardContent>
-        </Card>
+        <EmptyState
+          title="No habits scheduled for this date"
+          description="Rest days never count against your consistency or break active streaks."
+          icons={[CalendarCheck2]}
+          className="py-10"
+        />
       ) : (
         <div className="space-y-3">
           {scheduledHabits.map((habit) => {

@@ -3,8 +3,8 @@ import { redirect } from "next/navigation";
 import { ArrowRight, BarChart3, CalendarDays, CheckCircle2, MessageSquareText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AxisLogo } from "@/components/layout/axis-logo";
+import { HeroScrollPreview } from "@/components/landing/hero-scroll-preview";
 import { getWorkspaceContext } from "@/lib/data/workspace";
-import { enterDemoModeAction } from "@/app/actions/auth";
 
 export const instant = false;
 
@@ -32,8 +32,8 @@ export default async function HomePage() {
         </div>
       </header>
 
-      <main className="flex-1 flex items-center">
-        <div className="mx-auto max-w-5xl px-4 py-16 sm:py-24">
+      <main className="flex-1">
+        <div className="mx-auto max-w-5xl px-4 pt-16 pb-8 sm:pt-24">
           <div className="max-w-2xl space-y-6">
             <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-foreground leading-[1.08]">
               Track daily habits and meet every deadline from one calm workspace.
@@ -55,15 +55,14 @@ export default async function HomePage() {
                   Sign in
                 </Button>
               </Link>
-              <form action={enterDemoModeAction}>
-                <Button type="submit" variant="secondary" size="lg">
-                  Try demo account
-                </Button>
-              </form>
             </div>
           </div>
+        </div>
 
-          <div className="mt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <HeroScrollPreview />
+
+        <div className="mx-auto max-w-5xl px-4 pt-4 pb-20">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="rounded-lg border border-border bg-card p-5 space-y-2.5">
               <CheckCircle2 className="h-5 w-5 text-[#4A75F5]" />
               <h2 className="text-sm font-semibold">Measurable Execution</h2>

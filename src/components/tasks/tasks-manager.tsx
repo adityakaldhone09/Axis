@@ -43,6 +43,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Progress } from "@/components/ui/progress";
 import { TaskFormDialog } from "@/components/tasks/task-form-dialog";
 import { cn } from "@/lib/utils";
@@ -57,7 +58,6 @@ export function TasksManager({
   timezone,
   weekStartsOn = 1,
   schemaReady,
-  isDemo,
 }: {
   tasks: TaskWithDetails[];
   categories: TaskCategory[];
@@ -65,7 +65,6 @@ export function TasksManager({
   timezone: string;
   weekStartsOn?: 0 | 1;
   schemaReady: boolean;
-  isDemo: boolean;
 }) {
   const [search, setSearch] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState("all");
@@ -180,10 +179,6 @@ export function TasksManager({
     fn: () => Promise<{ error?: string }>,
     successMsg: string
   ) => {
-    if (isDemo) {
-      toast.info("Demo tasks are read-only. Sign in to save task changes.");
-      return;
-    }
     const res = await fn();
     if (res.error) toast.error(res.error);
     else toast.success(successMsg);
@@ -679,25 +674,18 @@ export function TasksManager({
 
       {/* Sections */}
       {filtered.length === 0 ? (
-        <Card>
-          <CardContent className="py-12 text-center space-y-3">
-            <p className="text-sm font-medium">No tasks match your filters</p>
-            <p className="text-xs text-muted-foreground">
-              Add a task with a specific deadline or describe it in plain English.
-            </p>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setEditingTask(null);
-                setDialogOpen(true);
-              }}
-            >
-              <Plus className="h-4 w-4 mr-1.5" />
-              Add task
-            </Button>
-          </CardContent>
-        </Card>
+        <EmptyState
+          title="No tasks match your filters"
+          description="Add a task with a specific deadline or parse one from natural language to stay ahead of due dates."
+          icons={[List, CalendarClock, Check]}
+          action={{
+            label: "Add task",
+            onClick: () => {
+              setEditingTask(null);
+              setDialogOpen(true);
+            },
+          }}
+        />
       ) : (
         <div className="space-y-6">
           {sections
