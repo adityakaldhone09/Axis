@@ -128,9 +128,9 @@ export function AnalyticsDashboard({
           <Tabs
             value={period}
             onValueChange={(v) => setPeriod(v as FilterPeriod)}
-            className="space-y-0"
+            className="space-y-0 max-w-full overflow-x-auto"
           >
-            <TabsList>
+            <TabsList className="w-max">
               <TabsTrigger value="daily">Daily</TabsTrigger>
               <TabsTrigger value="weekly">Weekly</TabsTrigger>
               <TabsTrigger value="monthly">Monthly</TabsTrigger>

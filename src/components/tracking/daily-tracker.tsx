@@ -259,9 +259,9 @@ export function DailyTracker({
                     </div>
 
                     {/* Action Controls */}
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 w-full sm:w-auto">
                       {habit.measurement_type !== "boolean" && (
-                        <div className="flex items-center gap-1.5 mr-1">
+                        <div className="flex items-center gap-1.5 w-full sm:w-auto">
                           <Input
                             type="number"
                             step="any"
@@ -274,7 +274,7 @@ export function DailyTracker({
                                 [habit.id]: e.target.value,
                               }))
                             }
-                            className="w-20 h-8 text-xs tabular-nums"
+                            className="flex-1 sm:w-20 h-9 sm:h-8 text-xs tabular-nums"
                             aria-label={`Actual ${habit.unit} for ${habit.name}`}
                           />
                           <Button
@@ -302,9 +302,11 @@ export function DailyTracker({
                         </div>
                       )}
 
+                      <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
                       <Button
                         type="button"
                         size="sm"
+                        className="flex-1 sm:flex-none"
                         variant={log?.status === "completed" ? "default" : "outline"}
                         disabled={isBusy}
                         onClick={() =>
@@ -321,6 +323,7 @@ export function DailyTracker({
                       <Button
                         type="button"
                         size="sm"
+                        className="flex-1 sm:flex-none"
                         variant={log?.status === "partial" ? "secondary" : "outline"}
                         disabled={isBusy}
                         onClick={() =>
@@ -356,7 +359,7 @@ export function DailyTracker({
                         type="button"
                         size="icon"
                         variant="ghost"
-                        className="h-8 w-8"
+                        className="h-9 w-9 sm:h-8 sm:w-8"
                         aria-label={`Add note for ${habit.name}`}
                         onClick={() =>
                           setExpandedNoteId(showDetails ? null : habit.id)
@@ -370,7 +373,7 @@ export function DailyTracker({
                           type="button"
                           size="icon"
                           variant="ghost"
-                          className="h-8 w-8"
+                          className="h-9 w-9 sm:h-8 sm:w-8"
                           disabled={isBusy}
                           aria-label={`Clear entry for ${habit.name}`}
                           onClick={() => handleClear(habit)}
@@ -378,6 +381,7 @@ export function DailyTracker({
                           <RotateCcw className="h-3.5 w-3.5" />
                         </Button>
                       )}
+                      </div>
                     </div>
                   </div>
 

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, Plus, Sparkles, X } from "lucide-react";
+import { Loader2, MessageSquareText, Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import { taskFormSchema, type TaskFormValues } from "@/lib/validations/task";
 import {
@@ -207,7 +207,7 @@ export function TaskFormDialog({
         <div className="mb-4 rounded-md border border-border bg-secondary/40 p-3 space-y-2">
           <div className="flex items-center justify-between">
             <Label htmlFor="nl-task-input" className="flex items-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5 text-[#4A75F5]" />
+              <MessageSquareText className="h-3.5 w-3.5 text-[#4A75F5]" />
               AI natural-language fill
             </Label>
             {parseSource && (

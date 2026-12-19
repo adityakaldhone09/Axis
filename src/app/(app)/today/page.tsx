@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import { getWorkspaceContext } from "@/lib/data/workspace";
 import { DailyTracker } from "@/components/tracking/daily-tracker";
+
+export const metadata: Metadata = {
+  title: "Today",
+  description: "Log today's scheduled habits and track daily progress.",
+};
 
 export const instant = false;
 

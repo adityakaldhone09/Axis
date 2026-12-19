@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, BarChart3, CalendarDays, CheckCircle2, Sparkles } from "lucide-react";
+import { ArrowRight, BarChart3, CalendarDays, CheckCircle2, MessageSquareText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AxisLogo } from "@/components/layout/axis-logo";
 import { getWorkspaceContext } from "@/lib/data/workspace";
@@ -89,7 +89,7 @@ export default async function HomePage() {
               </p>
             </div>
             <div className="rounded-lg border border-border bg-card p-5 space-y-2.5">
-              <Sparkles className="h-5 w-5 text-[#4A75F5]" />
+              <MessageSquareText className="h-5 w-5 text-[#4A75F5]" />
               <h2 className="text-sm font-semibold">Grounded Insights</h2>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Natural-language habit and task creation backed by your stored

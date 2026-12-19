@@ -15,9 +15,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Axis — Personal Habit & Performance Tracking",
+  title: {
+    default: "Axis — Personal Habit & Performance Tracking",
+    template: "%s | Axis",
+  },
   description:
-    "Intent → Execution → Measurement → Analysis → Improvement. A precision personal habit and consistency tracking system.",
+    "Track daily habits, schedule deadline-driven tasks, and review consistency across days, weeks, months, and years.",
 };
 
 export default function RootLayout({

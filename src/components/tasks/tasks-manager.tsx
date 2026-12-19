@@ -494,15 +494,17 @@ export function TasksManager({
             One-time tasks with specific deadlines, tracked separately from recurring habits.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           <Button
             variant="outline"
             size="sm"
+            className="flex-1 sm:flex-none"
             onClick={() => setShowAddCategory((prev) => !prev)}
           >
             + Category
           </Button>
           <Button
+            className="flex-1 sm:flex-none"
             onClick={() => {
               setEditingTask(null);
               setDialogOpen(true);
@@ -591,11 +593,11 @@ export function TasksManager({
             className="pl-9"
           />
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2">
           <Select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="w-36"
+            className="w-full sm:w-36"
             aria-label="Filter by status"
           >
             <option value="all">All statuses</option>
@@ -610,7 +612,7 @@ export function TasksManager({
           <Select
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
-            className="w-32"
+            className="w-full sm:w-32"
             aria-label="Filter by priority"
           >
             <option value="all">All priorities</option>
@@ -623,7 +625,7 @@ export function TasksManager({
           <Select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="w-36"
+            className="w-full sm:w-36"
             aria-label="Filter by category"
           >
             <option value="all">All categories</option>
@@ -638,7 +640,7 @@ export function TasksManager({
           <Select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortKey)}
-            className="w-40"
+            className="w-full sm:w-40"
             aria-label="Sort tasks"
           >
             <option value="deadline">Upcoming deadline</option>
@@ -648,6 +650,7 @@ export function TasksManager({
             <option value="alpha">Alphabetical</option>
           </Select>
 
+          <div className="col-span-2 sm:col-span-1 flex justify-end">
           <div className="inline-flex rounded-md border border-border overflow-hidden">
             <Button
               type="button"
@@ -669,6 +672,7 @@ export function TasksManager({
             >
               <LayoutGrid className="h-4 w-4" />
             </Button>
+          </div>
           </div>
         </div>
       </div>

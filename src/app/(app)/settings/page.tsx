@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import { getWorkspaceContext } from "@/lib/data/workspace";
 import { SettingsForm } from "@/components/settings/settings-form";
+
+export const metadata: Metadata = {
+  title: "Settings",
+  description: "Configure theme, timezone, analytics defaults, reminders, and data export.",
+};
 
 export const instant = false;
 

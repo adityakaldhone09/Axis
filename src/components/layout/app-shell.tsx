@@ -11,7 +11,7 @@ import {
   CalendarClock,
   CalendarDays,
   BarChart3,
-  Sparkles,
+  MessageSquareText,
   FileText,
   Settings,
   LogOut,
@@ -33,7 +33,7 @@ const NAV_ITEMS = [
   { href: "/tasks", label: "Tasks & Deadlines", icon: CalendarClock },
   { href: "/calendar", label: "Calendar", icon: CalendarDays },
   { href: "/analytics", label: "Analytics", icon: BarChart3 },
-  { href: "/insights", label: "AI Insights", icon: Sparkles },
+  { href: "/insights", label: "AI Insights", icon: MessageSquareText },
   { href: "/reviews", label: "Reviews", icon: FileText },
   { href: "/settings", label: "Settings", icon: Settings },
 ] as const;
@@ -141,9 +141,9 @@ export function AppShell({
       </aside>
 
       {/* Mobile Header */}
-      <header className="md:hidden sticky top-0 z-40 flex h-14 items-center justify-between border-b border-border bg-card px-4">
-        <Link href="/dashboard" className="flex items-center">
-          <AxisLogo size={26} />
+      <header className="md:hidden sticky top-0 z-40 flex h-14 items-center justify-between border-b border-zinc-800 bg-black px-4 text-zinc-100">
+        <Link href="/dashboard" className="flex items-center min-h-[44px]">
+          <AxisLogo variant="dark" size={24} />
         </Link>
         <div className="flex items-center gap-1">
           <Button
@@ -151,6 +151,7 @@ export function AppShell({
             size="icon"
             onClick={toggleTheme}
             aria-label="Toggle theme"
+            className="h-11 w-11 text-zinc-300 hover:bg-white/10 hover:text-white"
           >
             <Sun className="h-4 w-4 dark:hidden" />
             <Moon className="hidden h-4 w-4 dark:block" />
@@ -160,6 +161,7 @@ export function AppShell({
             size="icon"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle menu"
+            className="h-11 w-11 text-zinc-300 hover:bg-white/10 hover:text-white"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" />
@@ -172,7 +174,7 @@ export function AppShell({
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div className="md:hidden fixed inset-0 top-14 z-30 bg-background/95 backdrop-blur-xs border-b border-border p-4 space-y-1 overflow-y-auto">
+        <div className="md:hidden fixed inset-0 top-14 z-50 bg-black/95 backdrop-blur-xs border-b border-zinc-800 p-4 space-y-1 overflow-y-auto pb-24">
           {NAV_ITEMS.map((item) => {
             const active =
               pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -183,13 +185,13 @@ export function AppShell({
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
                 className={cn(
-                  "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium",
+                  "relative flex items-center gap-3 rounded-md px-3 py-3 text-sm font-medium min-h-[44px]",
                   active
-                    ? "bg-secondary text-foreground"
-                    : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+                    ? "bg-white/10 text-white before:absolute before:left-0 before:top-2 before:bottom-2 before:w-0.5 before:rounded-full before:bg-[#4A75F5]"
+                    : "text-zinc-400 hover:bg-white/5 hover:text-white"
                 )}
               >
-                <Icon className="h-4 w-4" />
+                <Icon className="h-4 w-4 shrink-0" />
                 <span>{item.label}</span>
               </Link>
             );
@@ -197,13 +199,13 @@ export function AppShell({
           {userEmail && (
             <form
               action={signOutAction}
-              className="pt-4 border-t border-border"
+              className="pt-4 mt-2 border-t border-zinc-800"
             >
               <Button
                 type="submit"
                 variant="ghost"
                 size="sm"
-                className="w-full justify-start text-muted-foreground"
+                className="w-full justify-start min-h-[44px] text-zinc-400 hover:bg-white/10 hover:text-white"
               >
                 <LogOut className="h-4 w-4 mr-2" />
                 {isDemo ? "Exit demo" : "Sign out"}
@@ -214,7 +216,7 @@ export function AppShell({
       )}
 
       {/* Main Content */}
-      <main className="flex-1 md:pl-60">
+      <main className="flex-1 min-w-0 md:pl-60">
         {isDemo && (
           <div className="border-b border-[#4A75F5]/25 bg-[#4A75F5]/10 px-4 py-2 text-xs text-[#2648B3] dark:text-[#9CB6FF] flex items-center justify-between gap-2">
             <span>
@@ -239,10 +241,43 @@ export function AppShell({
             </span>
           </div>
         )}
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl px-4 py-5 pb-24 sm:px-6 md:py-6 md:pb-8 lg:px-8">
           {children}
         </div>
       </main>
+
+      {/* Mobile Bottom Navigation */}
+      <nav
+        aria-label="Mobile quick navigation"
+        className="md:hidden fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-card/95 backdrop-blur-xs pb-[env(safe-area-inset-bottom)]"
+      >
+        {[
+          { href: "/dashboard", label: "Home", icon: LayoutDashboard },
+          { href: "/today", label: "Today", icon: CheckSquare },
+          { href: "/habits", label: "Habits", icon: ListChecks },
+          { href: "/tasks", label: "Tasks", icon: CalendarClock },
+          { href: "/analytics", label: "Stats", icon: BarChart3 },
+        ].map((item) => {
+          const active =
+            pathname === item.href || pathname.startsWith(`${item.href}/`);
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                "flex flex-col items-center justify-center gap-1 py-2 min-h-[56px] text-[10px] font-medium transition-colors",
+                active
+                  ? "text-[#4A75F5]"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <Icon className="h-4.5 w-4.5 shrink-0" />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
     </div>
   );
 }

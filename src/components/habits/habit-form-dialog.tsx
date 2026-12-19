@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Sparkles, Loader2 } from "lucide-react";
+import { MessageSquareText, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   habitFormSchema,
@@ -198,7 +198,7 @@ export function HabitFormDialog({
         <div className="mb-5 rounded-md border border-border bg-secondary/40 p-3 space-y-2">
           <div className="flex items-center justify-between">
             <Label htmlFor="nl-habit-input" className="flex items-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5 text-[#4A75F5]" />
+              <MessageSquareText className="h-3.5 w-3.5 text-[#4A75F5]" />
               Natural-language quick fill
             </Label>
             {parseSource && (
