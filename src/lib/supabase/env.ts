@@ -20,7 +20,7 @@ export function isSupabaseConfigured(): boolean {
 export function getSupabaseEnv() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = getSupabasePublishableKey();
-  if (!url || !key) {
+  if (!url || !key || !isSupabaseConfigured()) {
     throw new Error(
       "Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY / NEXT_PUBLIC_SUPABASE_ANON_KEY environment variables."
     );
