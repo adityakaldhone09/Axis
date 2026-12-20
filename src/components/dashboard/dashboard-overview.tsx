@@ -22,6 +22,7 @@ import {
 } from "@/lib/tasks/deadlines";
 import { TASK_PRIORITY_META, TASK_STATUS_META } from "@/lib/tasks/constants";
 import { Badge } from "@/components/ui/badge";
+import { NumberTicker } from "@/components/fancy/number-ticker";
 import {
   computeDailyTimeSeries,
   computeHabitWisePerformance,
@@ -159,7 +160,7 @@ export function DashboardOverview({
           <CardHeader className="pb-2">
             <CardDescription>This Week</CardDescription>
             <CardTitle className="text-2xl tabular-nums">
-              {formatPercent(weekPerf.completionRate)}
+              <NumberTicker value={Number(weekPerf.completionRate.toFixed(1))} decimals={weekPerf.completionRate % 1 === 0 ? 0 : 1} suffix="%" />
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -173,7 +174,7 @@ export function DashboardOverview({
           <CardHeader className="pb-2">
             <CardDescription>This Month</CardDescription>
             <CardTitle className="text-2xl tabular-nums">
-              {formatPercent(monthPerf.completionRate)}
+              <NumberTicker value={Number(monthPerf.completionRate.toFixed(1))} decimals={monthPerf.completionRate % 1 === 0 ? 0 : 1} suffix="%" />
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -187,7 +188,7 @@ export function DashboardOverview({
           <CardHeader className="pb-2">
             <CardDescription>Active Habits</CardDescription>
             <CardTitle className="text-2xl tabular-nums">
-              {activeHabits.length}
+              <NumberTicker value={activeHabits.length} />
             </CardTitle>
           </CardHeader>
           <CardContent>
