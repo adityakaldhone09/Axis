@@ -1,16 +1,13 @@
+import { readUserCache } from "@/lib/cache/user-cache";
 import { cache } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getTodayInTimezone } from "@/lib/date/timezone";
-import type {
-  HabitLog,
-  HabitReminder,
-  HabitWithReminder,
-  Profile,
-  UserSettings,
-  WeeklyReview,
-} from "@/types/database";
+import { collectPages } from "./pagination";
+import { columns } from "./columns";
+import { measure } from "@/lib/observability/metrics";
+import type { HabitLog, HabitReminder, HabitWithReminder, Profile, UserSettings, WeeklyReview } from "@/types/database";
 
 export interface WorkspaceContext {
   configured: boolean;
@@ -23,146 +20,61 @@ export interface WorkspaceContext {
   logs: HabitLog[];
   reviews: WeeklyReview[];
 }
-
-/**
- * Request-scoped cached auth lookup so supabase.auth.getUser() is called
- * at most once per server render.
- */
 export const getCachedAuthUser = cache(async () => {
   await connection();
-  const configured = isSupabaseConfigured();
-
-  if (!configured) {
-    return {
-      configured: false,
-      user: null as { id: string; email?: string | null } | null,
-    };
-  }
-
+  if (!isSupabaseConfigured()) return { configured: false, user: null };
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  return {
-    configured: true,
-    user: user ? { id: user.id, email: user.email } : null,
-  };
+  const { data: { user }, error } = await measure("auth.lookup", () => supabase.auth.getUser());
+  if (error && error.name !== "AuthSessionMissingError" && error.status !== 401) throw new Error("Unable to verify session", { cause: error });
+  return { configured: true, user: user ? { id: user.id, email: user.email } : null };
 });
-
-/**
- * Lightweight user/profile loader for AppShell.
- */
-export const getShellUser = cache(async () => {
+export const getWorkspaceIdentity = cache(async () => {
   const { configured, user } = await getCachedAuthUser();
-
-  if (!configured || !user) {
-    return {
-      configured,
-      userEmail: null,
-      displayName: null,
-    };
-  }
-
+  if (!user) return { configured, user, profile: null, settings: null, timezone: "UTC", today: getTodayInTimezone("UTC") };
   const supabase = await createClient();
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("display_name")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  return {
-    configured: true,
-    userEmail: user.email ?? null,
-    displayName: (profile?.display_name as string | null) ?? null,
-  };
-});
-
-const _loadFullWorkspace = cache(async (): Promise<WorkspaceContext> => {
-  const { configured, user } = await getCachedAuthUser();
-
-  if (!configured || !user) {
-    return {
-      configured,
-      user: null,
-      profile: null,
-      settings: null,
-      timezone: "UTC",
-      today: getTodayInTimezone("UTC"),
-      habits: [],
-      logs: [],
-      reviews: [],
-    };
-  }
-
-  const supabase = await createClient();
-
-  const [profileRes, settingsRes, habitsRes, remindersRes, logsRes] =
-    await Promise.all([
-      supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
-      supabase
-        .from("user_settings")
-        .select("*")
-        .eq("user_id", user.id)
-        .maybeSingle(),
-      supabase
-        .from("habits")
-        .select("*")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false }),
-      supabase.from("habit_reminders").select("*").eq("user_id", user.id),
-      supabase
-        .from("habit_logs")
-        .select("*")
-        .eq("user_id", user.id)
-        .order("tracking_date", { ascending: false }),
-    ]);
-
-  const profile = (profileRes.data as Profile | null) ?? null;
-  const settings = (settingsRes.data as UserSettings | null) ?? null;
+  const [profileRes, settingsRes] = await measure("db.identity", () => Promise.all([
+    supabase.from("profiles").select(columns.profiles).eq("id", user.id).maybeSingle(),
+    supabase.from("user_settings").select(columns.user_settings).eq("user_id", user.id).maybeSingle(),
+  ]));
+  if (profileRes.error || settingsRes.error) throw new Error("Unable to load account preferences", { cause: profileRes.error ?? settingsRes.error });
+  const profile = profileRes.data as Profile | null;
+  const settings = settingsRes.data as UserSettings | null;
   const timezone = settings?.timezone ?? profile?.timezone ?? "UTC";
-  const today = getTodayInTimezone(timezone);
-
-  const reminderMap = new Map<string, HabitReminder>();
-  for (const r of (remindersRes.data as HabitReminder[] | null) ?? []) {
-    reminderMap.set(r.habit_id, r);
-  }
-
-  const habits: HabitWithReminder[] = (
-    (habitsRes.data as HabitWithReminder[] | null) ?? []
-  ).map((h) => ({
-    ...h,
-    reminder: reminderMap.get(h.id) ?? null,
-  }));
-
-  const logs = (logsRes.data as HabitLog[] | null) ?? [];
-
-  return {
-    configured: true,
-    user: { id: user.id, email: user.email },
-    profile,
-    settings,
-    timezone,
-    today,
-    habits,
-    logs,
-    reviews: [],
-  };
+  return { configured, user, profile, settings, timezone, today: getTodayInTimezone(timezone) };
 });
-
-export async function getWorkspaceContext(options?: {
-  fromDate?: string;
-  toDate?: string;
-  includeReviews?: boolean;
-}): Promise<WorkspaceContext> {
-  const ctx = await _loadFullWorkspace();
-  if (!options?.fromDate && !options?.toDate) {
-    return ctx;
-  }
-  const filteredLogs = ctx.logs.filter((l) => {
-    if (options.fromDate && l.tracking_date < options.fromDate) return false;
-    if (options.toDate && l.tracking_date > options.toDate) return false;
-    return true;
+export const getShellUser = cache(async () => {
+  const ctx = await getWorkspaceIdentity();
+  return { configured: ctx.configured, userEmail: ctx.user?.email ?? null, displayName: ctx.profile?.display_name ?? null };
+});
+const loadWorkspace = cache(async (fromDate?: string, toDate?: string, includeLogs = true, includeReviews = false): Promise<WorkspaceContext> => {
+  const identity = await getWorkspaceIdentity();
+  if (!identity.user) return { ...identity, habits: [], logs: [], reviews: [] };
+  const supabase = await createClient();
+  const userId = identity.user.id;
+  const [habits, reminders, logs, reviews] = await measure("db.workspace", () => Promise.all([
+    collectPages<HabitWithReminder>((from, to) => supabase.from("habits").select(columns.habits).eq("user_id", userId).order("created_at", { ascending: false }).order("id").range(from, to)),
+    collectPages<HabitReminder>((from, to) => supabase.from("habit_reminders").select(columns.habit_reminders).eq("user_id", userId).order("id").range(from, to)),
+    includeLogs ? collectPages<HabitLog>((from, to) => {
+      let query = supabase.from("habit_logs").select(columns.habit_logs).eq("user_id", userId).order("tracking_date", { ascending: false }).order("id");
+      if (fromDate) query = query.gte("tracking_date", fromDate);
+      if (toDate) query = query.lte("tracking_date", toDate);
+      return query.range(from, to);
+    }) : Promise.resolve([]),
+    includeReviews ? collectPages<WeeklyReview>((from, to) => supabase.from("weekly_reviews").select(columns.weekly_reviews).eq("user_id", userId).order("period_start", { ascending: false }).order("id").range(from, to)) : Promise.resolve([]),
+  ]));
+  const reminderMap = new Map(reminders.map(r => [r.habit_id, r]));
+  return { ...identity, habits: habits.map(h => ({ ...h, reminder: reminderMap.get(h.id) ?? null })), logs, reviews };
+});
+export async function getWorkspaceContext(options?: { fromDate?: string; toDate?: string; includeLogs?: boolean; includeReviews?: boolean; sharedCache?: boolean }): Promise<WorkspaceContext> {
+  const load = () => loadWorkspace(options?.fromDate, options?.toDate, options?.includeLogs ?? true, options?.includeReviews ?? false);
+  return measure("workspace.total", async () => {
+    if (!options?.sharedCache) return load();
+    const identity = await getWorkspaceIdentity();
+    const records = await readUserCache("workspace", [options, identity.today], async () => {
+      const data = await load();
+      return { habits: data.habits, logs: data.logs, reviews: data.reviews };
+    });
+    // Auth identity and preferences are always current, never shared-cache state.
+    return { ...identity, ...records };
   });
-  return { ...ctx, logs: filteredLogs };
 }

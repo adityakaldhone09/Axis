@@ -63,7 +63,7 @@ export async function createHabitAction(values: HabitFormValues) {
   }
 
   if (data.reminder_time) {
-    await supabase.from("habit_reminders").upsert(
+    const { error: relatedError1 } = await supabase.from("habit_reminders").upsert(
       {
         habit_id: created.id,
         user_id: user.id,
@@ -72,6 +72,10 @@ export async function createHabitAction(values: HabitFormValues) {
       },
       { onConflict: "habit_id" }
     );
+    if (relatedError1) {
+      revalidateAllHabitPages();
+      return { error: "The main change was saved, but related data could not be updated. Refresh and review it before retrying." };
+    }
   }
 
   revalidateAllHabitPages();
@@ -130,7 +134,7 @@ export async function updateHabitAction(
   }
 
   if (data.reminder_time) {
-    await supabase.from("habit_reminders").upsert(
+    const { error: relatedError2 } = await supabase.from("habit_reminders").upsert(
       {
         habit_id: habitId,
         user_id: user.id,
@@ -139,12 +143,20 @@ export async function updateHabitAction(
       },
       { onConflict: "habit_id" }
     );
+    if (relatedError2) {
+      revalidateAllHabitPages();
+      return { error: "The main change was saved, but related data could not be updated. Refresh and review it before retrying." };
+    }
   } else {
-    await supabase
+    const { error: relatedError3 } = await supabase
       .from("habit_reminders")
       .delete()
       .eq("habit_id", habitId)
       .eq("user_id", user.id);
+    if (relatedError3) {
+      revalidateAllHabitPages();
+      return { error: "The main change was saved, but related data could not be updated. Refresh and review it before retrying." };
+    }
   }
 
   revalidateAllHabitPages();

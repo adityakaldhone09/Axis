@@ -1,3 +1,4 @@
+import { metric } from "@/lib/observability/metrics";
 import { authorizeAiRequest } from "@/lib/ai/authorize";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -137,7 +138,7 @@ export async function POST(req: Request) {
 
     const [ctx, tasksCtx] = await Promise.all([
       getWorkspaceContext(),
-      getTasksContext(),
+      getTasksContext({ includeDetails: false }),
     ]);
     if (!ctx.configured || !ctx.user) {
       return NextResponse.json(
@@ -161,6 +162,7 @@ export async function POST(req: Request) {
     const monthBounds = getPeriodBounds("monthly", ctx.today, weekStartsOn);
     const weekBounds = getPeriodBounds("weekly", ctx.today, weekStartsOn);
 
+    const analyticsStarted = performance.now();
     const monthOccs = evaluateOccurrences(
       ctx.habits,
       ctx.logs,
@@ -202,6 +204,7 @@ export async function POST(req: Request) {
       ctx.today,
       ctx.today
     );
+    metric("analytics.calculate.ms", performance.now() - analyticsStarted);
 
     const groundedContext = {
       today: ctx.today,

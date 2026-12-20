@@ -86,7 +86,7 @@ export async function createTaskAction(values: TaskFormValues) {
   }
 
   if (d.subtasks.length > 0) {
-    await supabase.from("task_subtasks").insert(
+    const { error: relatedError1 } = await supabase.from("task_subtasks").insert(
       d.subtasks.map((title, idx) => ({
         task_id: created.id,
         user_id: user.id,
@@ -95,11 +95,15 @@ export async function createTaskAction(values: TaskFormValues) {
         sort_order: idx,
       }))
     );
+    if (relatedError1) {
+      revalidateTaskPages();
+      return { error: "The main change was saved, but related data could not be updated. Refresh and review it before retrying." };
+    }
   }
 
   const reminderAt = computeReminderIso(deadlineIso, d.reminder_offset ?? "none");
   if (reminderAt) {
-    await supabase.from("task_reminders").upsert(
+    const { error: relatedError2 } = await supabase.from("task_reminders").upsert(
       {
         task_id: created.id,
         user_id: user.id,
@@ -109,6 +113,10 @@ export async function createTaskAction(values: TaskFormValues) {
       },
       { onConflict: "task_id,reminder_at" }
     );
+    if (relatedError2) {
+      revalidateTaskPages();
+      return { error: "The main change was saved, but related data could not be updated. Refresh and review it before retrying." };
+    }
   }
 
   revalidateTaskPages();
@@ -177,18 +185,22 @@ export async function updateTaskAction(taskId: string, values: TaskFormValues) {
 
   // Record deadline change without destroying original deadline history
   if (existing.deadline_at !== newDeadlineIso) {
-    await supabase.from("task_deadline_history").insert({
+    const { error: relatedError3 } = await supabase.from("task_deadline_history").insert({
       task_id: taskId,
       user_id: user.id,
       previous_deadline_at: existing.deadline_at,
       new_deadline_at: newDeadlineIso,
       reason: d.deadline_change_reason || null,
     });
+    if (relatedError3) {
+      revalidateTaskPages();
+      return { error: "The main change was saved, but related data could not be updated. Refresh and review it before retrying." };
+    }
   }
 
   const reminderAt = computeReminderIso(newDeadlineIso, d.reminder_offset ?? "none");
   if (reminderAt) {
-    await supabase.from("task_reminders").upsert(
+    const { error: relatedError4 } = await supabase.from("task_reminders").upsert(
       {
         task_id: taskId,
         user_id: user.id,
@@ -198,6 +210,10 @@ export async function updateTaskAction(taskId: string, values: TaskFormValues) {
       },
       { onConflict: "task_id,reminder_at" }
     );
+    if (relatedError4) {
+      revalidateTaskPages();
+      return { error: "The main change was saved, but related data could not be updated. Refresh and review it before retrying." };
+    }
   }
 
   revalidateTaskPages();
@@ -264,13 +280,17 @@ export async function postponeTaskDeadlineAction(
 
   if (error) return { error: error.message };
 
-  await supabase.from("task_deadline_history").insert({
+  const { error: relatedError5 } = await supabase.from("task_deadline_history").insert({
     task_id: taskId,
     user_id: user.id,
     previous_deadline_at: existing.deadline_at,
     new_deadline_at: newDeadlineIso,
     reason: reason || "Postponed deadline",
   });
+  if (relatedError5) {
+    revalidateTaskPages();
+    return { error: "The main change was saved, but related data could not be updated. Refresh and review it before retrying." };
+  }
 
   revalidateTaskPages();
   return { success: true };
@@ -287,6 +307,7 @@ export async function updateTaskProgressAction(
   } = await supabase.auth.getUser();
   if (!user) return { error: "Unauthorized" };
 
+  if (!Number.isFinite(progressPercentage)) return { error: "Enter a valid progress percentage." };
   const clamped = Math.max(0, Math.min(100, Math.round(progressPercentage)));
   const { error } = await supabase
     .from("tasks")
@@ -366,20 +387,25 @@ export async function toggleSubtaskAction(
 
   if (error) return { error: error.message };
 
-  const { data: allSubs } = await supabase
+  const { data: allSubs, error: subtaskReadError } = await supabase
     .from("task_subtasks")
     .select("*")
     .eq("task_id", taskId)
     .eq("user_id", user.id);
 
+  if (subtaskReadError) { revalidateTaskPages(); return { error: "Subtask saved, but progress could not be refreshed." }; }
   if (allSubs) {
     const pct = computeSubtaskProgress(allSubs as TaskSubtask[]);
-    await supabase
+    const { error: relatedError6 } = await supabase
       .from("tasks")
       .update({ progress_percentage: pct })
       .eq("id", taskId)
       .eq("user_id", user.id)
       .eq("progress_mode", "subtask");
+    if (relatedError6) {
+      revalidateTaskPages();
+      return { error: "The main change was saved, but related data could not be updated. Refresh and review it before retrying." };
+    }
   }
 
   revalidateTaskPages();
@@ -397,12 +423,13 @@ export async function createSubtaskAction(taskId: string, title: string) {
   } = await supabase.auth.getUser();
   if (!user) return { error: "Unauthorized" };
 
-  const { count } = await supabase
+  const { count, error: countError } = await supabase
     .from("task_subtasks")
     .select("id", { count: "exact", head: true })
     .eq("task_id", taskId)
     .eq("user_id", user.id);
 
+  if (countError) return { error: "Unable to load subtasks." };
   const { error } = await supabase.from("task_subtasks").insert({
     task_id: taskId,
     user_id: user.id,
@@ -412,11 +439,15 @@ export async function createSubtaskAction(taskId: string, title: string) {
   });
 
   if (error) return { error: error.message };
-  await supabase
+  const { error: relatedError7 } = await supabase
     .from("tasks")
     .update({ progress_mode: "subtask" })
     .eq("id", taskId)
     .eq("user_id", user.id);
+  if (relatedError7) {
+    revalidateTaskPages();
+    return { error: "The main change was saved, but related data could not be updated. Refresh and review it before retrying." };
+  }
 
   revalidateTaskPages();
   return { success: true };
