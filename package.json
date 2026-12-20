@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.22",
+    "@platformatic/memcached": "^0.1.2",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.1",
     "@tanstack/react-query": "^5.108.8",
@@ -27,11 +28,13 @@
     "react-dom": "19.3.1",
     "react-hook-form": "^7.93.0",
     "recharts": "^3.11.3",
+    "server-only": "^0.0.1",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22",
     "@types/react": "^19",

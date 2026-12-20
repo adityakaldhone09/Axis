@@ -60,6 +60,12 @@ In your Supabase project's **SQL Editor**, run these migrations in order:
 1. `supabase/migrations/001_initial_schema.sql` — `profiles`, `habits`, `habit_logs`, `habit_reminders`, `weekly_reviews`, `user_settings`, triggers, and RLS policies.
 2. `supabase/migrations/002_tasks_schema.sql` — `task_categories`, `tasks`, `task_subtasks`, `task_reminders`, `task_deadline_history`, indexes, and RLS policies.
 
+3. `supabase/migrations/003_ownership_and_ai_quota.sql` — ownership constraints and durable AI quotas.
+4. `supabase/migrations/004_account_access_codes.sql` — server-only encrypted codes, challenges, rate limits and audit events.
+5. `supabase/migrations/005_read_model_versions.sql` — atomic user-scoped cache invalidation.
+
+Apply only migrations not already recorded. Review [account-code and cache deployment](docs/ACCOUNT-CODE-AND-CACHE.md) before enabling these features. No migration is run automatically.
+
 ### 4. Start the development server
 
 ```bash
@@ -108,3 +114,7 @@ design-notes.md             # Design tokens, playbook audit, and sign-off notes
 - **Mobile UX**: Responsive layout with a dark header, slide-over drawer, bottom quick-navigation bar (`Home`, `Today`, `Habits`, `Tasks`, `Stats`), and touch-friendly button sizing.
 - **Performance**: Auth and data loaders use `React.cache()` with parallel Supabase queries to avoid duplicate round-trips per request.
 - **Security**: `GEMINI_API_KEY` stays strictly server-side, and all user tables enforce `auth.uid()` Row Level Security in PostgreSQL.
+
+## Optimization and security implementation
+
+See [the audit and verification report](docs/RELIABILITY-AUDIT.md) for changes, checks, screenshots and remaining limitations. Shared caching is disabled by default; no Memcached provider is configured. Account codes require server-only credentials, migration 004 and the Supabase email OTP template.

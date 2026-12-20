@@ -1,3 +1,5 @@
+> Current account-code/cache deployment instructions and verification: [ACCOUNT-CODE-AND-CACHE.md](ACCOUNT-CODE-AND-CACHE.md) and [RELIABILITY-AUDIT.md](RELIABILITY-AUDIT.md). These supersede the earlier implementation status below.
+
 # AXIS deployment audit and release gates
 
 Status: NOT READY FOR PRODUCTION. No deployment or database mutation performed.
@@ -20,14 +22,14 @@ Identified critical gaps: anonymous AI parsing, no shared AI rate limit, child-u
 
 ## Configuration
 
-Use `.env.example` for required public Supabase URL and publishable/anonymous key. Never use a service-role key in a public variable. Gemini key and optional model name belong only in server environment settings. No service-role key is required. Existing local credentials were not replaced or printed. Environment files are ignored except `.env.example`.
+Use `.env.example` for required public Supabase URL and publishable/anonymous key. Never use a service-role key in a public variable. Gemini key and optional model name belong only in server environment settings. Core tracking does not require a service-role key; the optional account-code feature requires a server-only service-role key. Existing local credentials were not replaced or printed. Environment files are ignored except `.env.example`.
 
 Vercel configuration uses repository root, Next.js, `npm ci`, and `npm run build`. Node 22 is declared in package.json and .nvmrc; local checks do not establish compatibility on that exact runtime. Self-hosted startup is `npm start` after a successful build. Public environment values are compiled into client bundles, so rebuild after changing them.
 
 ## Remaining blockers
 
 - Password recovery and email confirmation callback flows require implementation and end-to-end testing.
-- Database loaders can silently turn query errors into empty results and can hit Supabase row limits, making large-account analytics incomplete. Add explicit failures and pagination before release.
+- Database loaders now propagate errors and page through records. Large-account memory consumption and consistency during concurrent offset-page mutations still require staging validation.
 - Multi-step habit/task writes are not atomic; retries can duplicate creates and partial failures can omit reminders/history. Transactional RPCs and idempotency require implementation and concurrency tests.
 - Migration 003 strengthens future writes but does not audit or repair existing cross-owner references. Inspect existing data without deleting records.
 - Existing delete cascades remove habit logs; confirm required historical retention semantics.

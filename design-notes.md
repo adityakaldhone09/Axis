@@ -66,3 +66,7 @@ Structured record following the **Design Enhancement Playbook** (Phases 0–10) 
 | 7 Tools justified | [x] | Zero extra dependencies added. |
 | 8 Copy reviewed | [x] | Active voice, plain labels, strict AI scope message. |
 | 9 Quality floor passed (code) | [x] | Tests, lint, and build pass; visual screenshot check pending Chrome remote debug. |
+
+## Current refinement
+
+Newsreader now supplies page headings and authentication titles via `next/font/google`; Geist remains the body/control face. Cobalt `#4A75F5` remains the accent. White-on-cobalt small text measured 4.07:1, so filled action buttons, badges and selected calendar dates use the existing darker cobalt shade `#335EE0`. The favicon ICO and mobile icons now derive from the existing `src/app/icon.png` mark. See the reliability report for rendered checks; older verification notes above describe the earlier work.
