@@ -28,11 +28,11 @@ export function Calendar({
     day: "text-sm p-0.5 min-w-0",
     day_button: cn(
       "relative flex h-11 w-full text-sm items-center justify-center rounded-lg text-foreground not-in-data-selected:hover:bg-accent disabled:pointer-events-none disabled:opacity-50 [&_svg:not([class*='opacity-'])]:opacity-80 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 cursor-pointer",
-      "in-data-disabled:pointer-events-none in-[.range-middle]:rounded-none in-[.range-end:not(.range-start)]:rounded-s-none in-[.range-start:not(.range-end)]:rounded-e-none in-[.range-middle]:in-data-selected:bg-accent in-data-selected:bg-[#4A75F5] in-[.range-middle]:in-data-selected:text-foreground in-data-disabled:text-muted-foreground/60 in-data-outside:text-muted-foreground/50 in-data-selected:in-data-outside:text-white in-data-selected:text-white in-data-disabled:line-through outline-none in-[[data-selected]:not(.range-middle)]:transition-[color,background-color,border-radius,box-shadow] focus-visible:z-1 focus-visible:ring-2 focus-visible:ring-[#4A75F5]/50"
+      "in-data-disabled:pointer-events-none in-[.range-middle]:rounded-none in-[.range-end:not(.range-start)]:rounded-s-none in-[.range-start:not(.range-end)]:rounded-e-none in-[.range-middle]:in-data-selected:bg-accent in-data-selected:bg-brand-action in-[.range-middle]:in-data-selected:text-foreground in-data-disabled:text-muted-foreground/60 in-data-outside:text-muted-foreground/50 in-data-selected:in-data-outside:text-white in-data-selected:text-white in-data-disabled:line-through outline-none in-[[data-selected]:not(.range-middle)]:transition-[color,background-color,border-radius,box-shadow] focus-visible:z-1 focus-visible:ring-2 focus-visible:ring-brand/50"
     ),
     dropdown: "absolute bg-popover inset-0 opacity-0 cursor-pointer",
     dropdown_root:
-      "relative has-focus:border-[#4A75F5] has-focus:ring-[#4A75F5]/30 has-focus:ring-2 border border-input rounded-lg px-2.5 h-8 inline-flex items-center [&_svg:not([class*='opacity-'])]:opacity-75 [&_svg:not([class*='size-'])]:size-3.5 [&_svg]:pointer-events-none [&_svg]:-me-0.5",
+      "relative has-focus:border-brand has-focus:ring-brand/30 has-focus:ring-2 border border-input rounded-lg px-2.5 h-8 inline-flex items-center [&_svg:not([class*='opacity-'])]:opacity-75 [&_svg:not([class*='size-'])]:size-3.5 [&_svg]:pointer-events-none [&_svg]:-me-0.5",
     dropdowns:
       "w-full flex items-center text-sm justify-center h-(--cell-size) gap-1.5 *:[span]:font-medium",
     hidden: "invisible",
@@ -48,7 +48,7 @@ export function Calendar({
     range_middle: "range-middle",
     range_start: "range-start",
     today:
-      "font-semibold *:after:pointer-events-none *:after:absolute *:after:top-1.5 *:after:end-1.5 *:after:z-1 *:after:size-1.5 *:after:rounded-full *:after:bg-[#4A75F5] [&[data-selected]:not(.range-middle)>*]:after:bg-white",
+      "font-semibold *:after:pointer-events-none *:after:absolute *:after:top-1.5 *:after:end-1.5 *:after:z-1 *:after:size-1.5 *:after:rounded-full *:after:bg-brand [&[data-selected]:not(.range-middle)>*]:after:bg-white",
     week_number:
       "size-(--cell-size) p-0 text-xs font-medium text-muted-foreground/70",
     weekday:

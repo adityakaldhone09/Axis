@@ -308,7 +308,7 @@ export function ReviewsView({
             </CardHeader>
             <CardContent className="grid grid-cols-3 gap-4 text-center tabular-nums">
               <div>
-                <p className="text-xl font-semibold text-[#4A75F5]">
+                <p className="text-xl font-semibold text-brand">
                   {weeklyTasks.totalCompleted}
                 </p>
                 <p className="text-xs text-muted-foreground">Completed</p>
@@ -373,7 +373,7 @@ export function ReviewsView({
                 {monthlySummary.delta !== null ? (
                   <p className="text-xs flex items-center gap-1 text-muted-foreground tabular-nums">
                     {monthlySummary.delta >= 0 ? (
-                      <ArrowUpRight className="h-3.5 w-3.5 text-[#4A75F5]" />
+                      <ArrowUpRight className="h-3.5 w-3.5 text-brand" />
                     ) : (
                       <ArrowDownRight className="h-3.5 w-3.5 text-rose-500" />
                     )}
@@ -474,7 +474,7 @@ export function ReviewsView({
             </CardHeader>
             <CardContent className="grid grid-cols-3 gap-4 text-center tabular-nums">
               <div>
-                <p className="text-xl font-semibold text-[#4A75F5]">
+                <p className="text-xl font-semibold text-brand">
                   {monthlyTasks.totalCompleted}
                 </p>
                 <p className="text-xs text-muted-foreground">Completed</p>

@@ -34,7 +34,7 @@ export function HeroScrollPreview() {
     <ContainerScroll
       titleComponent={
         <div className="space-y-2">
-          <p className="text-xs font-medium text-[#4A75F5]">
+          <p className="text-xs font-medium text-brand">
             Live interface preview
           </p>
           <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
@@ -61,7 +61,7 @@ export function HeroScrollPreview() {
                   className={cn(
                     "relative flex items-center gap-2 rounded-md px-2.5 py-2 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer",
                     active
-                      ? "bg-white/10 text-white md:before:absolute md:before:left-0 md:before:top-1.5 md:before:bottom-1.5 md:before:w-0.5 md:before:rounded-full md:before:bg-[#4A75F5]"
+                      ? "bg-white/10 text-white md:before:absolute md:before:left-0 md:before:top-1.5 md:before:bottom-1.5 md:before:w-0.5 md:before:rounded-full md:before:bg-brand"
                       : "text-zinc-400 hover:bg-white/5 hover:text-zinc-100"
                   )}
                 >
@@ -91,7 +91,7 @@ export function HeroScrollPreview() {
                   "Rest days stay neutral; task deadlines display distinctly."}
               </p>
             </div>
-            <span className="hidden sm:inline-flex items-center rounded-full border border-[#4A75F5]/25 bg-[#4A75F5]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#2E55CC] dark:text-[#84A4FF]">
+            <span className="hidden sm:inline-flex items-center rounded-full border border-brand/25 bg-brand/10 px-2.5 py-0.5 text-[11px] font-medium text-[#2E55CC] dark:text-[#84A4FF]">
               Interactive preview
             </span>
           </div>
@@ -119,7 +119,7 @@ export function HeroScrollPreview() {
               <div className="rounded-lg border border-border bg-card p-4 space-y-3">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-medium inline-flex items-center gap-1.5">
-                    <BarChart3 className="h-3.5 w-3.5 text-[#4A75F5]" />
+                    <BarChart3 className="h-3.5 w-3.5 text-brand" />
                     Core workflow loop
                   </span>
                   <span className="text-muted-foreground">PostgreSQL + RLS</span>
@@ -128,10 +128,10 @@ export function HeroScrollPreview() {
                   {[38, 52, 46, 68, 74, 62, 84, 79, 92, 86, 94, 88].map((h, i) => (
                     <div
                       key={i}
-                      className="flex-1 rounded-t-sm bg-[#4A75F5]/20 overflow-hidden"
+                      className="flex-1 rounded-t-sm bg-brand/20 overflow-hidden"
                       style={{ height: `${h}%` }}
                     >
-                      <div className="h-full w-full bg-[#4A75F5]" style={{ opacity: 0.45 + i * 0.045 }} />
+                      <div className="h-full w-full bg-brand" style={{ opacity: 0.45 + i * 0.045 }} />
                     </div>
                   ))}
                 </div>
@@ -155,7 +155,7 @@ export function HeroScrollPreview() {
                       className={cn(
                         "flex h-6 w-6 shrink-0 items-center justify-center rounded-md border",
                         row.done
-                          ? "border-[#4A75F5] bg-[#4A75F5] text-white"
+                          ? "border-brand bg-brand text-white"
                           : "border-border bg-background"
                       )}
                     >
@@ -166,7 +166,7 @@ export function HeroScrollPreview() {
                       <p className="text-xs text-muted-foreground truncate">{row.meta}</p>
                     </div>
                   </div>
-                  <span className="hidden sm:inline text-xs font-medium text-[#4A75F5]">
+                  <span className="hidden sm:inline text-xs font-medium text-brand">
                     {row.done ? "Logged" : "Pending"}
                   </span>
                 </div>
@@ -189,7 +189,7 @@ export function HeroScrollPreview() {
                     <p className="text-sm font-medium truncate">{item.title}</p>
                     <p className="text-xs text-muted-foreground truncate">{item.tag}</p>
                   </div>
-                  <span className="rounded-md border border-[#4A75F5]/25 bg-[#4A75F5]/10 px-2 py-0.5 text-[11px] font-medium text-[#2E55CC] dark:text-[#84A4FF] shrink-0">
+                  <span className="rounded-md border border-brand/25 bg-brand/10 px-2 py-0.5 text-[11px] font-medium text-[#2E55CC] dark:text-[#84A4FF] shrink-0">
                     {item.badge}
                   </span>
                 </div>
@@ -207,7 +207,7 @@ export function HeroScrollPreview() {
               <div className="grid grid-cols-7 gap-1.5">
                 {Array.from({ length: 28 }).map((_, i) => {
                   const hasTask = i === 10 || i === 18 || i === 24;
-                  const level = i % 5 === 0 ? "bg-muted/70" : i % 3 === 0 ? "bg-[#4A75F5]/35" : "bg-[#4A75F5]";
+                  const level = i % 5 === 0 ? "bg-muted/70" : i % 3 === 0 ? "bg-brand/35" : "bg-brand";
                   return (
                     <div
                       key={i}
@@ -226,7 +226,7 @@ export function HeroScrollPreview() {
               </div>
               <div className="flex items-center gap-4 text-[11px] text-muted-foreground pt-1">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-[#4A75F5]" />
+                  <span className="h-2 w-2 rounded-full bg-brand" />
                   Habit status
                 </span>
                 <span className="inline-flex items-center gap-1.5">

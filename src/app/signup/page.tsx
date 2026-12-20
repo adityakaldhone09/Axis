@@ -60,7 +60,7 @@ export default function SignupPage() {
           <div className="mb-2">
             <AxisLogo size={28} />
           </div>
-          <CardTitle className="text-lg">Create account</CardTitle>
+          <CardTitle className="font-display text-2xl font-normal">Create account</CardTitle>
           <CardDescription>
             Set up your personal habit and performance workspace.
           </CardDescription>

@@ -176,7 +176,7 @@ export function AnalyticsDashboard({
             {insights.periodDelta !== null ? (
               <p className="text-xs flex items-center gap-1 text-muted-foreground tabular-nums">
                 {insights.periodDelta >= 0 ? (
-                  <ArrowUpRight className="h-3.5 w-3.5 text-[#4A75F5]" />
+                  <ArrowUpRight className="h-3.5 w-3.5 text-brand" />
                 ) : (
                   <ArrowDownRight className="h-3.5 w-3.5 text-rose-500" />
                 )}
@@ -206,7 +206,7 @@ export function AnalyticsDashboard({
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Completed</CardDescription>
-            <CardTitle className="text-2xl tabular-nums text-[#4A75F5]">
+            <CardTitle className="text-2xl tabular-nums text-brand">
               {overall.completed}
             </CardTitle>
           </CardHeader>
@@ -244,7 +244,7 @@ export function AnalyticsDashboard({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card>
           <CardContent className="p-4 flex items-start gap-3">
-            <Trophy className="h-4 w-4 text-[#4A75F5] mt-0.5 shrink-0" />
+            <Trophy className="h-4 w-4 text-brand mt-0.5 shrink-0" />
             <div className="min-w-0">
               <p className="text-xs text-muted-foreground">Best Habit</p>
               <p className="text-sm font-semibold truncate">
@@ -278,7 +278,7 @@ export function AnalyticsDashboard({
 
         <Card>
           <CardContent className="p-4 flex items-start gap-3">
-            <Flame className="h-4 w-4 text-[#4A75F5] mt-0.5 shrink-0" />
+            <Flame className="h-4 w-4 text-brand mt-0.5 shrink-0" />
             <div className="min-w-0">
               <p className="text-xs text-muted-foreground">Longest Streak</p>
               <p className="text-sm font-semibold truncate">

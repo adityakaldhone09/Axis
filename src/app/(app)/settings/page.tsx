@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getWorkspaceContext } from "@/lib/data/workspace";
+import { getWorkspaceIdentity } from "@/lib/data/workspace";
 import { SettingsForm } from "@/components/settings/settings-form";
 
 export const metadata: Metadata = {
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export const instant = false;
 
 export default async function SettingsPage() {
-  const ctx = await getWorkspaceContext();
+  const ctx = await getWorkspaceIdentity();
 
   return (
     <SettingsForm

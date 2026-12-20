@@ -92,7 +92,7 @@ export function AppShell({
                 className={cn(
                   "relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
                   active
-                    ? "bg-white/10 text-white before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-0.5 before:rounded-full before:bg-[#4A75F5]"
+                    ? "bg-white/10 text-white before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-0.5 before:rounded-full before:bg-brand"
                     : "text-zinc-400 hover:bg-white/5 hover:text-zinc-100"
                 )}
               >
@@ -185,7 +185,7 @@ export function AppShell({
                 className={cn(
                   "relative flex items-center gap-3 rounded-md px-3 py-3 text-sm font-medium min-h-[44px]",
                   active
-                    ? "bg-white/10 text-white before:absolute before:left-0 before:top-2 before:bottom-2 before:w-0.5 before:rounded-full before:bg-[#4A75F5]"
+                    ? "bg-white/10 text-white before:absolute before:left-0 before:top-2 before:bottom-2 before:w-0.5 before:rounded-full before:bg-brand"
                     : "text-zinc-400 hover:bg-white/5 hover:text-white"
                 )}
               >
@@ -218,7 +218,7 @@ export function AppShell({
         {!supabaseConfigured && (
           <div className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0" />
-            <span>
+            <span className="min-w-0 break-words [overflow-wrap:anywhere]">
               Supabase environment variables are not configured. Set{" "}
               <code className="font-mono">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
               <code className="font-mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>{" "}
@@ -257,7 +257,7 @@ export function AppShell({
               className={cn(
                 "flex flex-col items-center justify-center gap-1 py-2 min-h-[56px] text-[10px] font-medium transition-colors",
                 active
-                  ? "text-[#4A75F5]"
+                  ? "text-brand"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >

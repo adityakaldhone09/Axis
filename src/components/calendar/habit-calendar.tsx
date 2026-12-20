@@ -134,9 +134,9 @@ export function HabitCalendar({
     dateStr: string
   ) => {
     if (dateStr > today || scheduled === 0) return "bg-muted/60";
-    if (rate >= 100) return "bg-[#4A75F5]";
-    if (rate >= 66) return "bg-[#4A75F5]/70";
-    if (rate >= 33) return "bg-[#4A75F5]/35";
+    if (rate >= 100) return "bg-brand";
+    if (rate >= 66) return "bg-brand/70";
+    if (rate >= 33) return "bg-brand/35";
     if (rate > 0) return "bg-amber-500/50";
     return "bg-rose-500/35";
   };
@@ -151,7 +151,7 @@ export function HabitCalendar({
       let dotColor = "bg-transparent";
       if (!isFuture && perf && perf.totalScheduled > 0) {
         if (perf.completed === perf.totalScheduled) {
-          dotColor = modifiers.selected ? "bg-white" : "bg-[#4A75F5]";
+          dotColor = modifiers.selected ? "bg-white" : "bg-brand";
         } else if (perf.completed > 0 || perf.partial > 0) {
           dotColor = "bg-amber-500";
         } else if (perf.skipped === perf.totalScheduled) {
@@ -167,7 +167,7 @@ export function HabitCalendar({
           className={cn(
             className,
             "flex-col gap-1 h-12 w-full rounded-lg border border-border/70",
-            modifiers.selected && "border-[#4A75F5]",
+            modifiers.selected && "border-brand",
             modifiers.outside && "border-border/30"
           )}
         >
@@ -246,7 +246,7 @@ export function HabitCalendar({
 
             <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-border text-[11px] text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-[#4A75F5]" />
+                <span className="h-2 w-2 rounded-full bg-brand" />
                 Completed
               </span>
               <span className="inline-flex items-center gap-1.5">

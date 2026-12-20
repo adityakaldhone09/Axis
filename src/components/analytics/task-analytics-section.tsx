@@ -48,7 +48,7 @@ export function TaskAnalyticsSection({
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Completed</CardDescription>
-            <CardTitle className="text-2xl tabular-nums text-[#4A75F5]">
+            <CardTitle className="text-2xl tabular-nums text-brand">
               {summary.totalCompleted}
             </CardTitle>
           </CardHeader>

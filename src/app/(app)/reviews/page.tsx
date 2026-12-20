@@ -13,7 +13,7 @@ export const instant = false;
 export default async function ReviewsPage() {
   const [ctx, tasksCtx] = await Promise.all([
     getWorkspaceContext(),
-    getTasksContext(),
+    getTasksContext({ includeDetails: false }),
   ]);
 
   return (

@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountCodeLogin } from "@/components/auth/account-code-login";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -14,7 +15,9 @@ import { AxisLogo } from "@/components/layout/axis-logo";
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectTo = searchParams.get("redirectTo") || "/dashboard";
+  const requestedPath = searchParams.get("redirectTo") || "/dashboard";
+  const redirectTo = /^\/(?![\/\\])/.test(requestedPath) && !/[\\\x00-\x20]/.test(requestedPath) ? requestedPath : "/dashboard";
+  const [useCode, setUseCode] = React.useState(false);
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [loading, setLoading] = React.useState(false);
@@ -22,15 +25,14 @@ function LoginForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    const res = await signInAction({ email, password });
-    setLoading(false);
-    if (res.error) {
-      toast.error(res.error);
-      return;
-    }
-    toast.success("Welcome back to Axis");
-    router.push(redirectTo);
-    router.refresh();
+    try {
+      const res = await signInAction({ email, password });
+      if (res.error) { toast.error(res.error); return; }
+      toast.success("Welcome back to Axis");
+      router.push(redirectTo);
+      router.refresh();
+    } catch { toast.error("Unable to sign in. Try again."); }
+    finally { setLoading(false); }
   };
 
   return (
@@ -39,13 +41,13 @@ function LoginForm() {
         <div className="mb-2">
           <AxisLogo size={28} />
         </div>
-        <CardTitle className="text-lg">Sign in</CardTitle>
+        <CardTitle className="font-display text-2xl font-normal">Sign in</CardTitle>
         <CardDescription>
-          Enter your email and password to access your habits.
+          {useCode ? "Sign in with your account code and email verification." : "Enter your email and password to access your habits."}
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        {useCode ? <AccountCodeLogin redirectTo={redirectTo} /> : <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="email">Email</Label>
             <Input
@@ -73,7 +75,8 @@ function LoginForm() {
           <Button type="submit" className="w-full" disabled={loading}>
             {loading ? "Signing in..." : "Sign in"}
           </Button>
-        </form>
+        </form>}
+        <Button type="button" variant="ghost" className="mt-3 w-full" onClick={() => setUseCode(!useCode)}>{useCode ? "Use password" : "Use account code"}</Button>
         <p className="mt-4 text-center text-xs text-muted-foreground">
           Don&apos;t have an account?{" "}
           <Link href="/signup" className="font-medium text-foreground underline underline-offset-4">

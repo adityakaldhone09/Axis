@@ -169,7 +169,7 @@ export function TasksManager({
     return [
       { key: "overdue", title: "Overdue", items: overdue, accent: "text-rose-600 dark:text-rose-400" },
       { key: "today", title: "Due Today", items: dueToday, accent: "text-amber-600 dark:text-amber-400" },
-      { key: "progress", title: "In Progress", items: inProgress, accent: "text-[#4A75F5]" },
+      { key: "progress", title: "In Progress", items: inProgress, accent: "text-brand" },
       { key: "upcoming", title: "Upcoming", items: upcoming, accent: "text-foreground" },
       { key: "completed", title: "Completed", items: completed, accent: "text-muted-foreground" },
     ];
@@ -278,7 +278,7 @@ export function TasksManager({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 text-[#4A75F5]"
+                  className="h-8 w-8 text-brand"
                   aria-label={`Complete ${task.title}`}
                   onClick={() =>
                     runAction(
@@ -563,7 +563,7 @@ export function TasksManager({
           {
             label: "Completed",
             value: counts.completed,
-            cls: "text-[#4A75F5]",
+            cls: "text-brand",
           },
         ].map((kpi) => (
           <Card key={kpi.label}>

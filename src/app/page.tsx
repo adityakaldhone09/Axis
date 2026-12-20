@@ -14,12 +14,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { AxisLogo } from "@/components/layout/axis-logo";
 import { HeroScrollPreview } from "@/components/landing/hero-scroll-preview";
-import { getWorkspaceContext } from "@/lib/data/workspace";
+import { getCachedAuthUser } from "@/lib/data/workspace";
 
 export const instant = false;
 
 export default async function HomePage() {
-  const ctx = await getWorkspaceContext();
+  const ctx = await getCachedAuthUser();
   if (ctx.user) {
     redirect("/dashboard");
   }
@@ -93,7 +93,7 @@ export default async function HomePage() {
             </Link>
           </div>
           <p className="mt-4 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#4A75F5]" />
+            <ShieldCheck className="h-3.5 w-3.5 text-brand" />
             Isolated per-user data with Supabase Auth &amp; PostgreSQL RLS
           </p>
         </section>
@@ -121,7 +121,7 @@ export default async function HomePage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="rounded-xl border border-border bg-card p-6 sm:p-8 space-y-5">
-              <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#4A75F5]/10 text-[#4A75F5]">
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand/10 text-brand">
                 <ListChecks className="h-5 w-5" />
               </div>
               <div className="space-y-2">
@@ -141,7 +141,7 @@ export default async function HomePage() {
                   "Overachievement tracked separately above 100%",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
-                    <Check className="h-4 w-4 text-[#4A75F5] mt-0.5 shrink-0" />
+                    <Check className="h-4 w-4 text-brand mt-0.5 shrink-0" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -180,7 +180,7 @@ export default async function HomePage() {
           {/* Four Capabilities */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
             <div className="rounded-xl border border-border bg-card p-5 space-y-2.5">
-              <CheckCircle2 className="h-5 w-5 text-[#4A75F5]" />
+              <CheckCircle2 className="h-5 w-5 text-brand" />
               <h3 className="text-sm font-semibold">Measurable Execution</h3>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Track hours, pages, coding problems, or daily check-ins with
@@ -188,7 +188,7 @@ export default async function HomePage() {
               </p>
             </div>
             <div className="rounded-xl border border-border bg-card p-5 space-y-2.5">
-              <CalendarDays className="h-5 w-5 text-[#4A75F5]" />
+              <CalendarDays className="h-5 w-5 text-brand" />
               <h3 className="text-sm font-semibold">Honest Calendar</h3>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Monthly view with distinct habit dots, task deadline markers,
@@ -196,7 +196,7 @@ export default async function HomePage() {
               </p>
             </div>
             <div className="rounded-xl border border-border bg-card p-5 space-y-2.5">
-              <BarChart3 className="h-5 w-5 text-[#4A75F5]" />
+              <BarChart3 className="h-5 w-5 text-brand" />
               <h3 className="text-sm font-semibold">Multi-Scale Analytics</h3>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Daily, weekly, monthly, yearly, and custom date-range reports
@@ -204,7 +204,7 @@ export default async function HomePage() {
               </p>
             </div>
             <div className="rounded-xl border border-border bg-card p-5 space-y-2.5">
-              <MessageSquareText className="h-5 w-5 text-[#4A75F5]" />
+              <MessageSquareText className="h-5 w-5 text-brand" />
               <h3 className="text-sm font-semibold">Scoped AI Insights</h3>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Natural-language habit/task creation and Q&amp;A strictly
@@ -248,7 +248,7 @@ export default async function HomePage() {
                 },
               ].map((item) => (
                 <div key={item.step} className="space-y-2.5">
-                  <span className="font-mono text-xs font-medium text-[#4A75F5] tabular-nums">
+                  <span className="font-mono text-xs font-medium text-brand tabular-nums">
                     {item.step}
                   </span>
                   <h3 className="text-base font-semibold tracking-tight">

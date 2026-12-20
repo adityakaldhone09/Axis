@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export const instant = false;
 
 export default async function HabitsPage() {
-  const ctx = await getWorkspaceContext();
+  const ctx = await getWorkspaceContext({ includeLogs: false });
 
   return (
     <HabitsManager

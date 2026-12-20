@@ -90,7 +90,7 @@ function FormattedAnswer({ content }: { content: string }) {
     if (!listItems) return;
     if (listItems.ordered) {
       blocks.push(
-        <ol key={key} className="space-y-1.5 pl-5 list-decimal marker:text-[#4A75F5] marker:font-medium">
+        <ol key={key} className="space-y-1.5 pl-5 list-decimal marker:text-brand marker:font-medium">
           {listItems.items.map((item, idx) => (
             <li key={idx} className="leading-relaxed">
               {renderInline(item)}
@@ -100,7 +100,7 @@ function FormattedAnswer({ content }: { content: string }) {
       );
     } else {
       blocks.push(
-        <ul key={key} className="space-y-1.5 pl-4 list-disc marker:text-[#4A75F5]">
+        <ul key={key} className="space-y-1.5 pl-4 list-disc marker:text-brand">
           {listItems.items.map((item, idx) => (
             <li key={idx} className="leading-relaxed">
               {renderInline(item)}
@@ -238,8 +238,8 @@ export function AiInsightsClient() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#4A75F5]/25 bg-[#4A75F5]/10 px-3 py-1 text-xs font-medium text-[#2E55CC] dark:text-[#84A4FF]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#4A75F5]" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/25 bg-brand/10 px-3 py-1 text-xs font-medium text-[#2E55CC] dark:text-[#84A4FF]">
+            <span className="h-1.5 w-1.5 rounded-full bg-brand" />
             Gemini connected
           </span>
           {messages.length > 0 && (
@@ -261,7 +261,7 @@ export function AiInsightsClient() {
         <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-6">
           {messages.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center py-8 sm:py-14 max-w-2xl mx-auto text-center">
-              <div className="animate-axis-msg mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#4A75F5]/20 bg-[#4A75F5]/10">
+              <div className="animate-axis-msg mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-brand/20 bg-brand/10">
                 <AxisLogo showWordmark={false} size={26} />
               </div>
               <h2 className="animate-axis-msg text-lg font-semibold tracking-tight">
@@ -282,9 +282,9 @@ export function AiInsightsClient() {
                       disabled={loading}
                       onClick={() => ask(item.label)}
                       style={{ animationDelay: `${idx * 45}ms` }}
-                      className="animate-axis-msg group flex items-start gap-3 rounded-lg border border-border bg-background/60 p-3.5 text-left transition-all hover:border-[#4A75F5]/45 hover:bg-[#4A75F5]/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A75F5] cursor-pointer"
+                      className="animate-axis-msg group flex items-start gap-3 rounded-lg border border-border bg-background/60 p-3.5 text-left transition-all hover:border-brand/45 hover:bg-brand/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand cursor-pointer"
                     >
-                      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#4A75F5]/10 text-[#4A75F5] transition-transform group-hover:scale-105">
+                      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-brand/10 text-brand transition-transform group-hover:scale-105">
                         <Icon className="h-3.5 w-3.5" />
                       </span>
                       <span className="min-w-0">
@@ -308,7 +308,7 @@ export function AiInsightsClient() {
                     key={m.id}
                     className="animate-axis-msg flex justify-end"
                   >
-                    <div className="w-fit max-w-[78%] rounded-2xl rounded-br-sm bg-[#4A75F5] px-4 py-2.5 text-sm text-white shadow-xs leading-relaxed whitespace-pre-wrap">
+                    <div className="w-fit max-w-[78%] rounded-2xl rounded-br-sm bg-brand px-4 py-2.5 text-sm text-white shadow-xs leading-relaxed whitespace-pre-wrap">
                       {m.content}
                     </div>
                   </div>
@@ -338,7 +338,7 @@ export function AiInsightsClient() {
                         >
                           {copiedId === m.id ? (
                             <>
-                              <Check className="h-3 w-3 text-[#4A75F5]" />
+                              <Check className="h-3 w-3 text-brand" />
                               Copied
                             </>
                           ) : (
@@ -361,13 +361,13 @@ export function AiInsightsClient() {
                   </div>
                   <div className="inline-flex items-center gap-2.5 rounded-2xl rounded-tl-sm border border-border bg-background/70 px-4 py-3 text-xs text-muted-foreground">
                     <span className="inline-flex items-center gap-1">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#4A75F5] animate-axis-dot" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-brand animate-axis-dot" />
                       <span
-                        className="h-1.5 w-1.5 rounded-full bg-[#4A75F5] animate-axis-dot"
+                        className="h-1.5 w-1.5 rounded-full bg-brand animate-axis-dot"
                         style={{ animationDelay: "160ms" }}
                       />
                       <span
-                        className="h-1.5 w-1.5 rounded-full bg-[#4A75F5] animate-axis-dot"
+                        className="h-1.5 w-1.5 rounded-full bg-brand animate-axis-dot"
                         style={{ animationDelay: "320ms" }}
                       />
                     </span>
@@ -391,7 +391,7 @@ export function AiInsightsClient() {
                   type="button"
                   disabled={loading}
                   onClick={() => ask(item.label)}
-                  className="shrink-0 rounded-full border border-border bg-background px-2.5 py-1 text-[11px] text-muted-foreground hover:border-[#4A75F5]/45 hover:text-foreground transition-colors cursor-pointer disabled:opacity-50"
+                  className="shrink-0 rounded-full border border-border bg-background px-2.5 py-1 text-[11px] text-muted-foreground hover:border-brand/45 hover:text-foreground transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {item.label}
                 </button>
@@ -403,7 +403,7 @@ export function AiInsightsClient() {
               e.preventDefault();
               ask(question);
             }}
-            className="mx-auto max-w-3xl flex items-center gap-2 rounded-xl border border-border bg-background px-3 py-1.5 transition-shadow focus-within:border-[#4A75F5]/60 focus-within:ring-2 focus-within:ring-[#4A75F5]/20"
+            className="mx-auto max-w-3xl flex items-center gap-2 rounded-xl border border-border bg-background px-3 py-1.5 transition-shadow focus-within:border-brand/60 focus-within:ring-2 focus-within:ring-brand/20"
           >
             <input
               ref={inputRef}
@@ -421,7 +421,7 @@ export function AiInsightsClient() {
               className={cn(
                 "flex h-10 w-10 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg transition-all cursor-pointer",
                 question.trim().length >= 2 && !loading
-                  ? "bg-[#4A75F5] text-white hover:bg-[#335EE0] active:scale-95"
+                  ? "bg-brand text-white hover:bg-[#335EE0] active:scale-95"
                   : "bg-muted text-muted-foreground cursor-not-allowed"
               )}
             >

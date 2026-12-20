@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountCodeSettings } from "@/components/settings/account-code-settings";
 import * as React from "react";
 import { useTheme } from "next-themes";
 import { Download } from "lucide-react";
@@ -7,7 +8,7 @@ import { toast } from "sonner";
 import type { AnalyticsPeriod, ThemePreference } from "@/types/database";
 import { COMMON_TIMEZONES } from "@/lib/habits/constants";
 import { updateSettingsAction } from "@/app/actions/settings";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -58,22 +59,17 @@ export function SettingsForm({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    applyTheme(theme);
-    const res = await updateSettingsAction({
-      display_name: displayName,
-      theme,
-      timezone,
-      week_starts_on: weekStartsOn,
-      date_format: dateFormat,
-      default_analytics_period: defaultPeriod,
-      reminders_enabled: remindersEnabled,
-    });
-    setSaving(false);
-    if (res.error) {
-      toast.error(res.error);
-      return;
-    }
-    toast.success("Settings saved");
+    try {
+      const res = await updateSettingsAction({
+        display_name: displayName, theme, timezone, week_starts_on: weekStartsOn,
+        date_format: dateFormat, default_analytics_period: defaultPeriod,
+        reminders_enabled: remindersEnabled,
+      });
+      if (res.error) { toast.error(res.error); return; }
+      applyTheme(theme);
+      toast.success("Settings saved");
+    } catch { toast.error("Unable to save settings. Try again."); }
+    finally { setSaving(false); }
   };
 
   return (
@@ -201,6 +197,8 @@ export function SettingsForm({
         </Card>
       </form>
 
+      <AccountCodeSettings />
+
       <Card>
         <CardHeader>
           <CardTitle>Data Export</CardTitle>
@@ -209,17 +207,13 @@ export function SettingsForm({
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-3">
-          <a href="/api/export?format=csv">
-            <Button type="button" variant="outline" size="sm">
+          <a href="/api/export?format=csv" className={buttonVariants({ variant: "outline", size: "sm" })}>
               <Download className="h-4 w-4 mr-1.5" />
               Export CSV
-            </Button>
           </a>
-          <a href="/api/export?format=json">
-            <Button type="button" variant="outline" size="sm">
+          <a href="/api/export?format=json" className={buttonVariants({ variant: "outline", size: "sm" })}>
               <Download className="h-4 w-4 mr-1.5" />
               Export JSON
-            </Button>
           </a>
         </CardContent>
       </Card>

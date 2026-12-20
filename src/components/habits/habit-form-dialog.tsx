@@ -198,7 +198,7 @@ export function HabitFormDialog({
         <div className="mb-5 rounded-md border border-border bg-secondary/40 p-3 space-y-2">
           <div className="flex items-center justify-between">
             <Label htmlFor="nl-habit-input" className="flex items-center gap-1.5">
-              <MessageSquareText className="h-3.5 w-3.5 text-[#4A75F5]" />
+              <MessageSquareText className="h-3.5 w-3.5 text-brand" />
               Natural-language quick fill
             </Label>
             {parseSource && (
@@ -297,7 +297,7 @@ export function HabitFormDialog({
                   className={cn(
                     "h-8 w-8 rounded-md border flex items-center justify-center transition-colors cursor-pointer",
                     selectedIcon === iconName
-                      ? "border-[#4A75F5] bg-[#4A75F5]/10 text-foreground"
+                      ? "border-brand bg-brand/10 text-foreground"
                       : "border-border text-muted-foreground hover:bg-accent"
                   )}
                   aria-label={`Select ${iconName} icon`}

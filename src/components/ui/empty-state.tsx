@@ -27,7 +27,7 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "group w-full rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center transition-colors hover:border-[#4A75F5]/40 hover:bg-[#4A75F5]/[0.02]",
+        "group w-full rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center transition-colors hover:border-brand/40 hover:bg-brand/[0.02]",
         className
       )}
     >
@@ -40,9 +40,9 @@ export function EmptyState({
                   className: "h-5 w-5 text-muted-foreground",
                 })}
               </div>
-              <div className="relative z-10 grid size-11 place-items-center rounded-xl border border-[#4A75F5]/25 bg-[#4A75F5]/10 shadow-xs transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-0.5">
+              <div className="relative z-10 grid size-11 place-items-center rounded-xl border border-brand/25 bg-brand/10 shadow-xs transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-0.5">
                 {React.createElement(icons[1], {
-                  className: "h-5 w-5 text-[#4A75F5]",
+                  className: "h-5 w-5 text-brand",
                 })}
               </div>
               <div className="relative right-2.5 top-1.5 grid size-11 rotate-6 place-items-center rounded-xl border border-border bg-background shadow-xs transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-3 group-hover:rotate-12">
@@ -52,9 +52,9 @@ export function EmptyState({
               </div>
             </>
           ) : (
-            <div className="grid size-11 place-items-center rounded-xl border border-[#4A75F5]/25 bg-[#4A75F5]/10 shadow-xs">
+            <div className="grid size-11 place-items-center rounded-xl border border-brand/25 bg-brand/10 shadow-xs">
               {React.createElement(icons[0], {
-                className: "h-5 w-5 text-[#4A75F5]",
+                className: "h-5 w-5 text-brand",
               })}
             </div>
           )}

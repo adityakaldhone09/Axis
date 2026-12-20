@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getWorkspaceContext } from "@/lib/data/workspace";
+import { getWorkspaceContext, getWorkspaceIdentity } from "@/lib/data/workspace";
 import { DailyTracker } from "@/components/tracking/daily-tracker";
 
 export const metadata: Metadata = {
@@ -10,7 +10,8 @@ export const metadata: Metadata = {
 export const instant = false;
 
 export default async function TodayPage() {
-  const ctx = await getWorkspaceContext();
+  const identity = await getWorkspaceIdentity();
+  const ctx = await getWorkspaceContext({ fromDate: identity.today, toDate: identity.today });
 
   return (
     <DailyTracker

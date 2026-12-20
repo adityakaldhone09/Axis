@@ -317,7 +317,7 @@ export function DashboardOverview({
                       </div>
                     </div>
                     <div className="flex items-center gap-1 text-xs font-semibold tabular-nums shrink-0">
-                      <Flame className="h-3.5 w-3.5 text-[#4A75F5]" />
+                      <Flame className="h-3.5 w-3.5 text-brand" />
                       <span>{hp.currentStreak}d</span>
                     </div>
                   </div>

@@ -12,8 +12,8 @@ export const instant = false;
 
 export default async function DashboardPage() {
   const [ctx, tasksCtx] = await Promise.all([
-    getWorkspaceContext(),
-    getTasksContext(),
+    getWorkspaceContext({ sharedCache: true }),
+    getTasksContext({ includeDetails: false }),
   ]);
 
   return (
