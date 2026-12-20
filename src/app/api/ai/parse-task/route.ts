@@ -1,3 +1,4 @@
+import { authorizeAiRequest } from "@/lib/ai/authorize";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { fallbackParseTask, type ParsedTaskDraft } from "@/lib/ai/task-parser";
@@ -11,7 +12,9 @@ const reqSchema = z.object({
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
+    const denied = await authorizeAiRequest();
+    if (denied) return denied;
+    const body = await req.json().catch(() => null);
     const parsed = reqSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(

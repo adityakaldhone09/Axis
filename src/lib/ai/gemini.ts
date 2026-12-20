@@ -17,13 +17,16 @@ export async function generateGeminiText(
   if (!apiKey) return null;
 
   const model = getGeminiModel();
+  try {
   const response = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
       model
-    )}:generateContent?key=${encodeURIComponent(apiKey)}`,
+    )}:generateContent`,
     {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      signal: AbortSignal.timeout(15000),
+      cache: "no-store",
       body: JSON.stringify({
         contents: [{ role: "user", parts: [{ text: prompt }] }],
         generationConfig: {
@@ -41,4 +44,8 @@ export async function generateGeminiText(
   const json = await response.json();
   const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
   return typeof text === "string" && text.trim() ? text : null;
+  } catch {
+    console.error("Gemini request failed or timed out");
+    return null;
+  }
 }

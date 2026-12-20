@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { getWorkspaceContext } from "@/lib/data/workspace";
 
 function escapeCsv(val: unknown): string {
-  const str = val === null || val === undefined ? "" : String(val);
+  let str = val === null || val === undefined ? "" : String(val);
+  if (/^[=+@\-\t\r]/.test(str)) str = "\'" + str;
   if (str.includes(",") || str.includes('"') || str.includes("\n")) {
     return `"${str.replace(/"/g, '""')}"`;
   }
@@ -28,6 +29,7 @@ export async function GET(req: Request) {
     };
     return new NextResponse(JSON.stringify(payload, null, 2), {
       headers: {
+        "Cache-Control": "private, no-store",
         "Content-Type": "application/json",
         "Content-Disposition": `attachment; filename="axis-export-${ctx.today}.json"`,
       },
@@ -66,7 +68,8 @@ export async function GET(req: Request) {
   const csv = [headers.join(","), ...rows].join("\n");
   return new NextResponse(csv, {
     headers: {
-      "Content-Type": "text/csv; charset=utf-8",
+      "Cache-Control": "private, no-store",
+        "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": `attachment; filename="axis-logs-${ctx.today}.csv"`,
     },
   });
